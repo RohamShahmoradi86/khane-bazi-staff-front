@@ -8,6 +8,21 @@ export function getToken() {
   return typeof window === "undefined" ? null : localStorage.getItem("playcenter_admin_token");
 }
 
+function responseErrorMessage(detail: unknown): string | null {
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item: any) => {
+        const message = typeof item?.msg === "string" ? item.msg : "";
+        const field = Array.isArray(item?.loc) ? item.loc.filter((part: unknown) => part !== "body").join(" / ") : "";
+        return message ? (field ? `${field}: ${message}` : message) : "";
+      })
+      .filter(Boolean);
+    if (messages.length) return messages.join("؛ ");
+  }
+  return null;
+}
+
 export async function staffRequest<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
   let response: Response;
@@ -29,7 +44,7 @@ export async function staffRequest<T = any>(path: string, init: RequestInit = {}
     if (response.status === 401 && typeof window !== "undefined") {
       localStorage.removeItem("playcenter_admin_token");
     }
-    throw new Error(typeof body?.detail === "string" ? body.detail : "درخواست با خطا مواجه شد.");
+    throw new Error(responseErrorMessage(body?.detail) || `درخواست با خطای ${response.status} مواجه شد.`);
   }
   return body as T;
 }
@@ -38,7 +53,15 @@ export async function staffPhotoUrl(path?: string | null): Promise<string | null
   if (!path) return null;
   const token = getToken();
   if (!token) return null;
-  const response = await fetch(apiUrl(path), { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-  if (!response.ok) return null;
-  return URL.createObjectURL(await response.blob());
+  try {
+    const response = await fetch(apiUrl(path), {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    return URL.createObjectURL(await response.blob());
+  } catch {
+    // A missing photo should not break the rest of the reception dashboard.
+    return null;
+  }
 }

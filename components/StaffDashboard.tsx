@@ -29,7 +29,23 @@ function durationText(totalMinutes: number) {
   const mins = Math.max(0, Math.floor(totalMinutes));
   const hours = Math.floor(mins / 60);
   const remain = mins % 60;
-  return hours ? `${digits(hours)}:${digits(remain)}` : `${digits(remain)} دقیقه`;
+  return hours ? `${new Intl.NumberFormat("fa-IR").format(hours)} ساعت و ${digits(remain)} دقیقه` : `${digits(remain)} دقیقه`;
+}
+
+function elapsedSecondsSince(checkedInAt: string, now: number) {
+  const startedAt = new Date(checkedInAt).getTime();
+  if (!Number.isFinite(startedAt)) return 0;
+  return Math.max(0, Math.floor((now - startedAt) / 1000));
+}
+
+function liveDurationText(checkedInAt: string, now: number) {
+  const totalSeconds = elapsedSecondsSince(checkedInAt, now);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return hours > 0
+    ? `${digits(hours)}:${digits(minutes)}:${digits(seconds)}`
+    : `${digits(minutes)}:${digits(seconds)}`;
 }
 function estimate(visit: Visit, elapsed: number) {
   const billable = Math.max(0, elapsed - (visit.grace_minutes || 0));
@@ -72,21 +88,33 @@ export default function StaffDashboard() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [clock, setClock] = useState(Date.now());
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (updatePricing = false) => {
     const [summary, menu] = await Promise.all([
       staffRequest<Dashboard>("/admin/staff/dashboard"),
       staffRequest<Product[]>("/admin/staff/products"),
     ]);
     setDashboard(summary);
     setVisits(summary.active_visits || []);
-    setPricing({ hourly_rate: summary.hourly_rate, rounding_minutes: summary.rounding_minutes, grace_minutes: summary.grace_minutes });
+    // Do not overwrite a value while the operator is editing the pricing form.
+    if (updatePricing) {
+      setPricing({ hourly_rate: summary.hourly_rate, rounding_minutes: summary.rounding_minutes, grace_minutes: summary.grace_minutes });
+    }
     setProducts(menu);
   }, []);
+
+  const refreshSafely = async (successContext: string) => {
+    try {
+      await refresh();
+    } catch (e) {
+      const reason = e instanceof Error ? e.message : "خطای نامشخص";
+      setError(`${successContext}؛ اما تازه‌سازی اطلاعات پنل انجام نشد. ${reason}`);
+    }
+  };
 
   useEffect(() => {
     if (!getToken()) { router.replace("/login"); return; }
     setReady(true);
-    refresh().catch(e => { if (!getToken()) router.replace("/login"); else setError(e instanceof Error ? e.message : "بارگذاری اطلاعات انجام نشد."); }).finally(() => setLoading(false));
+    refresh(true).catch(e => { if (!getToken()) router.replace("/login"); else setError(e instanceof Error ? e.message : "بارگذاری اطلاعات انجام نشد."); }).finally(() => setLoading(false));
   }, [router, refresh]);
 
   useEffect(() => {
@@ -107,7 +135,10 @@ export default function StaffDashboard() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const activeTotal = visits.reduce((sum, visit) => sum + estimate(visit, Math.max(0, Math.ceil((clock - new Date(visit.checked_in_at).getTime()) / 60000))).amount + (visit.cafe_total || 0), 0);
+  const activeTotal = visits.reduce((sum, visit) => {
+    const elapsedMinutes = Math.ceil(elapsedSecondsSince(visit.checked_in_at, clock) / 60);
+    return sum + estimate(visit, elapsedMinutes).amount + (visit.cafe_total || 0);
+  }, 0);
 
   const runSearch = async () => {
     if (query.trim().length < 2) { setSearchResults([]); setError("برای جستجو حداقل دو حرف یا رقم وارد کن."); return; }
@@ -125,27 +156,67 @@ export default function StaffDashboard() {
   const startVisit = async (child: Child) => {
     setError("");
     try {
-      await staffRequest("/admin/staff/visits/check-in", { method: "POST", body: JSON.stringify({ child_id: child.id, notes: notes || null }) });
-      setToast(`تایمر ${child.name} شروع شد.`); resetChildForm(); setTab("home"); await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "شروع تایمر انجام نشد."); }
+      await staffRequest("/admin/staff/visits/check-in", {
+        method: "POST",
+        body: JSON.stringify({ child_id: child.id, notes: notes || null }),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "شروع تایمر انجام نشد.");
+      return;
+    }
+    setToast(`تایمر ${child.name} شروع شد.`);
+    resetChildForm();
+    setTab("home");
+    await refreshSafely("تایمر شروع شد");
   };
 
   const createAndStart = async (event: FormEvent) => {
-    event.preventDefault(); setError("");
-    if (!photo) { setError("برای تشکیل پرونده کودک، عکس بگیر یا یک عکس انتخاب کن."); return; }
-    if (!photoConsent) { setError("برای ثبت عکس، تأیید رضایت والد یا سرپرست لازم است."); return; }
+    event.preventDefault();
+    setError("");
+    if (pricing.hourly_rate <= 0) {
+      setError("تعرفه بازی هنوز تنظیم نشده است. ابتدا از بخش تعرفه‌ها، نرخ ساعتی را ثبت کن.");
+      return;
+    }
+    if (photo && !photoConsent) {
+      setError("برای ذخیره عکس کودک، ابتدا رضایت والد یا سرپرست را تأیید کن. ثبت پرونده بدون عکس هم امکان‌پذیر است.");
+      return;
+    }
+
     setSavingChild(true);
+    let createdChild: Child | null = null;
+    let started = false;
     try {
       const form = new FormData();
-      form.set("parent_name", parentName); form.set("parent_phone", parentPhone);
-      form.set("child_name", childName); form.set("photo_consent", "true");
-      if (notes) form.set("notes", notes);
-      form.set("photo", photo);
-      const child = await staffRequest<Child>("/admin/staff/children", { method: "POST", body: form });
-      await staffRequest("/admin/staff/visits/check-in", { method: "POST", body: JSON.stringify({ child_id: child.id, notes: notes || null }) });
-      setToast(`پرونده ${child.name} ثبت شد و تایمر شروع شد.`); resetChildForm(); setTab("home"); await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "ثبت کودک انجام نشد."); }
-    finally { setSavingChild(false); }
+      form.set("parent_name", parentName.trim());
+      form.set("parent_phone", parentPhone.trim());
+      form.set("child_name", childName.trim());
+      form.set("photo_consent", photo ? String(photoConsent) : "false");
+      if (notes.trim()) form.set("notes", notes.trim());
+      if (photo) form.set("photo", photo);
+
+      createdChild = await staffRequest<Child>("/admin/staff/children", { method: "POST", body: form });
+      await staffRequest("/admin/staff/visits/check-in", {
+        method: "POST",
+        body: JSON.stringify({ child_id: createdChild.id, notes: notes.trim() || null }),
+      });
+      started = true;
+    } catch (e) {
+      const reason = e instanceof Error ? e.message : "ثبت کودک انجام نشد.";
+      if (createdChild) {
+        setSelectedChild(createdChild);
+        setError(`پرونده «${createdChild.name}» ساخته شد، اما تایمر شروع نشد: ${reason} برای جلوگیری از ثبت تکراری، پرونده را دوباره نساز؛ از همین پرونده گزینه «شروع تایمر بازی» را بزن.`);
+      } else {
+        setError(reason);
+      }
+    } finally {
+      setSavingChild(false);
+    }
+
+    if (!started || !createdChild) return;
+    setToast(`پرونده ${createdChild.name} ثبت شد و تایمر شروع شد.`);
+    resetChildForm();
+    setTab("home");
+    await refreshSafely("پرونده ثبت شد و تایمر شروع شد");
   };
 
   const openCafe = (visit: Visit) => { setCafeVisit(visit); setQuantities({}); setError(""); };
@@ -159,9 +230,11 @@ export default function StaffDashboard() {
     setSavingOrder(true); setError("");
     try {
       await staffRequest(`/admin/staff/visits/${cafeVisit.id}/cafe-orders`, { method: "POST", body: JSON.stringify({ items }) });
-      setCafeVisit(null); setToast("سفارش بوفه به حساب کودک اضافه شد."); await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "ثبت سفارش انجام نشد."); }
+      setCafeVisit(null);
+      setToast("سفارش بوفه به حساب کودک اضافه شد.");
+    } catch (e) { setError(e instanceof Error ? e.message : "ثبت سفارش انجام نشد."); return; }
     finally { setSavingOrder(false); }
+    await refreshSafely("سفارش بوفه ثبت شد");
   };
 
   const checkout = async (visit: Visit) => {
@@ -169,8 +242,10 @@ export default function StaffDashboard() {
     setError("");
     try {
       const result = await staffRequest<{ invoice: Invoice }>(`/admin/staff/visits/${visit.id}/checkout`, { method: "POST" });
-      setInvoice(result.invoice); setToast("تایمر متوقف شد و فاکتور صادر شد."); await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "تسویه انجام نشد."); }
+      setInvoice(result.invoice);
+      setToast("تایمر متوقف شد و فاکتور صادر شد.");
+    } catch (e) { setError(e instanceof Error ? e.message : "تسویه انجام نشد."); return; }
+    await refreshSafely("تایمر متوقف شد و فاکتور صادر شد");
   };
 
   const payInvoice = async () => {
@@ -178,18 +253,22 @@ export default function StaffDashboard() {
     setPaying(true); setError("");
     try {
       await staffRequest(`/admin/staff/invoices/${invoice.id}/pay`, { method: "POST", body: JSON.stringify({ method: payMethod }) });
-      setInvoice(null); setToast("پرداخت با موفقیت ثبت شد."); await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "ثبت پرداخت انجام نشد."); }
+      setInvoice(null);
+      setToast("پرداخت با موفقیت ثبت شد.");
+    } catch (e) { setError(e instanceof Error ? e.message : "ثبت پرداخت انجام نشد."); return; }
     finally { setPaying(false); }
+    await refreshSafely("پرداخت ثبت شد");
   };
 
   const savePricing = async (event: FormEvent) => {
     event.preventDefault(); setSavingPricing(true); setError("");
     try {
       const result = await staffRequest<Pricing>("/admin/staff/pricing", { method: "PUT", body: JSON.stringify(pricing) });
-      setPricing(result); setToast("تعرفه بازی ذخیره شد."); await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "ذخیره تعرفه انجام نشد."); }
+      setPricing(result);
+      setToast("تعرفه بازی ذخیره شد.");
+    } catch (e) { setError(e instanceof Error ? e.message : "ذخیره تعرفه انجام نشد."); return; }
     finally { setSavingPricing(false); }
+    await refreshSafely("تعرفه بازی ذخیره شد");
   };
 
   const logout = () => { localStorage.removeItem("playcenter_admin_token"); router.replace("/login"); };
@@ -248,8 +327,13 @@ export default function StaffDashboard() {
               <div className="form-grid"><Field label="نام کودک" value={childName} onChange={setChildName} placeholder="نام کودک" required/><label className="field-wrap"><span>توضیحات داخلی <small>اختیاری</small></span><input value={notes} onChange={e => setNotes(e.target.value)} placeholder="مثلاً حساسیت غذایی یا نکته مهم"/></label></div>
               <div className="form-section-title child-section-title"><span>۳</span>عکس شناسایی کودک</div>
               <CameraCapture file={photo} onChange={setPhoto}/>
-              <label className="consent-row"><input type="checkbox" checked={photoConsent} onChange={e => setPhotoConsent(e.target.checked)}/><span>والد یا سرپرست اجازه ثبت و نگهداری این عکس را برای شناسایی داخلی کودک در خانه‌بازی داده است.</span></label>
-              <div className="form-footer"><p><ShieldCheck size={16}/> عکس فقط از طریق پنل پرسنل و با دسترسی مجاز نمایش داده می‌شود.</p><button className="primary-button large-button" type="submit" disabled={savingChild || pricing.hourly_rate <= 0 || !photo || !photoConsent}>{savingChild ? "در حال ثبت پرونده…" : "ثبت پرونده و شروع تایمر"}<ArrowLeft size={18}/></button></div>
+              {photo ? (
+                <label className="consent-row"><input type="checkbox" checked={photoConsent} onChange={e => setPhotoConsent(e.target.checked)}/><span>والد یا سرپرست اجازه ثبت و نگهداری این عکس را برای شناسایی داخلی کودک در خانه‌بازی داده است.</span></label>
+              ) : (
+                <div className="photo-optional-note"><ShieldCheck size={17}/><span>ثبت عکس اختیاری است. برای حفظ حریم خصوصی، فقط در صورت نیاز عکس بگیر؛ ذخیره عکس نیازمند رضایت سرپرست است.</span></div>
+              )}
+              {pricing.hourly_rate <= 0 && <div className="form-hint-warning"><AlertCircle size={17}/><span>برای شروع تایمر باید ابتدا تعرفه ساعتی را در بخش «تعرفه‌ها» تنظیم کنی.</span><button type="button" className="text-action" onClick={() => setTab("settings")}>تنظیم تعرفه</button></div>}
+              <div className="form-footer"><p><ShieldCheck size={16}/> عکس‌های ثبت‌شده فقط از طریق پنل و با دسترسی مجاز نمایش داده می‌شوند.</p><button className="primary-button large-button" type="submit" disabled={savingChild}>{savingChild ? "در حال ثبت پرونده…" : "ثبت پرونده و شروع تایمر"}<ArrowLeft size={18}/></button></div>
             </form>
           </section>}
         </>}
@@ -286,10 +370,10 @@ function StatCard({ icon, label, value, unit, tone }: { icon: React.ReactNode; l
 }
 
 function VisitCard({ visit, clock, onCafe, onCheckout }: { visit: Visit; clock: number; onCafe: () => void; onCheckout: () => void }) {
-  const elapsed = Math.max(0, Math.floor((clock - new Date(visit.checked_in_at).getTime()) / 60000));
-  const cost = estimate(visit, Math.max(0, Math.ceil((clock - new Date(visit.checked_in_at).getTime()) / 60000)));
+  const elapsedMinutes = Math.ceil(elapsedSecondsSince(visit.checked_in_at, clock) / 60);
+  const cost = estimate(visit, elapsedMinutes);
   const [showDetails, setShowDetails] = useState(false);
-  return <article className="visit-card"><div className="visit-card-top"><ChildAvatar photoPath={visit.photo_url} name={visit.child_name} size="large"/><div className="visit-child-info"><div className="visit-child-heading"><h4>{visit.child_name}</h4><span className="active-badge"><i/>در حال بازی</span></div><p>{visit.parent_name}</p><small dir="ltr">{visit.parent_phone}</small></div><div className="visit-elapsed"><span>مدت حضور</span><b><Clock3 size={16}/>{durationText(elapsed)}</b></div></div>
+  return <article className="visit-card"><div className="visit-card-top"><ChildAvatar photoPath={visit.photo_url} name={visit.child_name} size="large"/><div className="visit-child-info"><div className="visit-child-heading"><h4>{visit.child_name}</h4><span className="active-badge"><i/>در حال بازی</span></div><p>{visit.parent_name}</p><small dir="ltr">{visit.parent_phone}</small></div><div className="visit-elapsed"><span>زمان حضور</span><b className="live-timer" dir="ltr" aria-label={`مدت حضور ${liveDurationText(visit.checked_in_at, clock)}`}><Clock3 size={16}/>{liveDurationText(visit.checked_in_at, clock)}</b></div></div>
     <div className="visit-card-mid"><div><span>هزینه بازی</span><b>{visit.hourly_rate > 0 ? money(cost.amount) : "تعرفه تنظیم نشده"}</b><small>{cost.minutes ? `${new Intl.NumberFormat("fa-IR").format(cost.minutes)} دقیقه محاسبه‌شده` : ""}</small></div><div><span>بوفه</span><b>{money(visit.cafe_total || 0)}</b></div><div className="visit-estimate"><span>جمع تخمینی</span><b>{money(cost.amount + (visit.cafe_total || 0))}</b></div></div>
     <div className="visit-card-actions"><button className="outline-button cafe-action" onClick={onCafe}><Coffee size={17}/>افزودن بوفه</button><button className="checkout-button" onClick={onCheckout}><Wallet size={17}/>تسویه و خروج</button></div>
     <button className="details-toggle" onClick={() => setShowDetails(v => !v)}>{showDetails ? "بستن جزئیات" : "جزئیات زمان و تعرفه"}<ChevronDown size={15} className={showDetails ? "rotated" : ""}/></button>
@@ -300,9 +384,18 @@ function VisitCard({ visit, clock, onCafe, onCheckout }: { visit: Visit; clock: 
 function ChildAvatar({ photoPath, name, size }: { photoPath?: string | null; name: string; size: "small" | "medium" | "large" }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
-    let active = true; let objectUrl: string | null = null;
-    staffPhotoUrl(photoPath).then(url => { objectUrl = url; if (active) setSrc(url); });
-    return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    setSrc(null);
+    staffPhotoUrl(photoPath).then(url => {
+      if (!url) return;
+      if (cancelled) URL.revokeObjectURL(url);
+      else { objectUrl = url; setSrc(url); }
+    }).catch(() => { if (!cancelled) setSrc(null); });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
   }, [photoPath]);
   return <div className={`child-avatar ${size}`}>{src ? <img src={src} alt={`تصویر ${name}`} /> : <span>{name?.trim()?.[0] || <Baby size={22}/>}</span>}</div>;
 }
@@ -325,7 +418,8 @@ function CameraCapture({ file, onChange }: { file: File | null; onChange: (file:
 
   useEffect(() => {
     if (!file) { setPreview(null); return; }
-    const url = URL.createObjectURL(file); setPreview(url);
+    const url = URL.createObjectURL(file);
+    setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
@@ -342,10 +436,11 @@ function CameraCapture({ file, onChange }: { file: File | null; onChange: (file:
       setCameraError("دسترسی مستقیم به دوربین در این مرورگر در دسترس نیست؛ از گزینه انتخاب عکس استفاده کن.");
       return;
     }
+    if (streamRef.current) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
-      streamRef.current = stream; setCameraOpen(true);
-      window.setTimeout(() => { if (videoRef.current) { videoRef.current.srcObject = stream; void videoRef.current.play().catch(() => undefined); } }, 80);
+      streamRef.current = stream;
+      setCameraOpen(true);
     } catch {
       setCameraError("دوربین در دسترس نیست یا اجازه دسترسی داده نشده؛ اتصال دوربین و مجوز مرورگر را بررسی کن.");
     }
@@ -359,15 +454,37 @@ function CameraCapture({ file, onChange }: { file: File | null; onChange: (file:
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(blob => {
       if (blob) onChange(new File([blob], `child-${Date.now()}.jpg`, { type: "image/jpeg" }));
+      else setCameraError("ساخت فایل عکس ناموفق بود؛ دوباره امتحان کن.");
       stopCamera();
     }, "image/jpeg", 0.88);
   };
+
+  useEffect(() => {
+    if (!cameraOpen || !videoRef.current || !streamRef.current) return;
+    videoRef.current.srcObject = streamRef.current;
+    void videoRef.current.play().catch(() => setCameraError("پخش تصویر دوربین شروع نشد؛ مجوز دوربین مرورگر را بررسی کن."));
+  }, [cameraOpen]);
 
   useEffect(() => () => { streamRef.current?.getTracks().forEach(track => track.stop()); }, []);
 
   return <div className="camera-area">
     <div className="camera-preview">{preview ? <img src={preview} alt="پیش‌نمایش عکس کودک"/> : <div className="camera-placeholder"><Camera size={30}/><b>عکس چهره کودک</b><span>چهره کودک واضح و روبه‌دوربین باشد.</span></div>}</div>
-    <div className="camera-tools"><button type="button" className="outline-button" onClick={startCamera}><Camera size={17}/>باز کردن دوربین</button><button type="button" className="outline-button" onClick={() => inputRef.current?.click()}><ImagePlus size={17}/>انتخاب عکس</button>{file && <button type="button" className="clear-photo" onClick={() => onChange(null)}><X size={15}/>حذف عکس</button>}<input ref={inputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="user" onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.files?.[0] || null)}/></div>
+    <div className="camera-tools"><button type="button" className="outline-button" onClick={startCamera}><Camera size={17}/>باز کردن دوربین</button><button type="button" className="outline-button" onClick={() => inputRef.current?.click()}><ImagePlus size={17}/>انتخاب عکس</button>{file && <button type="button" className="clear-photo" onClick={() => onChange(null)}><X size={15}/>حذف عکس</button>}<input ref={inputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="user" onChange={(e: ChangeEvent<HTMLInputElement>) => {
+      const selectedFile = e.target.files?.[0] || null;
+      e.currentTarget.value = "";
+      if (!selectedFile) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
+        setCameraError("فرمت عکس باید JPG، PNG یا WEBP باشد.");
+        return;
+      }
+      if (selectedFile.size > 5 * 1024 * 1024) {
+        setCameraError("حجم عکس نباید بیشتر از ۵ مگابایت باشد.");
+        return;
+      }
+      setCameraError("");
+      onChange(selectedFile);
+      stopCamera();
+    }}/></div>
     {cameraOpen && <div className="camera-live"><video ref={videoRef} autoPlay playsInline muted/><div className="camera-live-actions"><button type="button" className="primary-button" onClick={takePhoto}><Camera size={17}/>گرفتن عکس</button><button type="button" className="outline-button" onClick={stopCamera}>انصراف</button></div></div>}
     {cameraError && <p className="camera-error">{cameraError}</p>}
     {file && <p className="file-ready"><CheckCircle2 size={15}/> عکس انتخاب شد: {file.name}</p>}

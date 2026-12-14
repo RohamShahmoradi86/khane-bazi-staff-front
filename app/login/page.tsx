@@ -24,7 +24,9 @@ export default function StaffLoginPage() {
       if (!response.ok) throw new Error(data?.detail || "اطلاعات ورود صحیح نیست.");
       localStorage.setItem("playcenter_admin_token", data.access_token);
       router.replace("/");
-    } catch (e) { setError(e instanceof Error ? e.message : "ورود انجام نشد."); }
+    } catch (e) {
+      setError(e instanceof TypeError ? "ارتباط با سرور برقرار نشد. آدرس API و روشن بودن بک‌اند را بررسی کن." : e instanceof Error ? e.message : "ورود انجام نشد.");
+    }
     finally { setLoading(false); }
   };
 

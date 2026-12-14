@@ -12,15 +12,31 @@ import { apiUrl, getToken, staffPhotoUrl, staffRequest } from "@/lib/api";
 
 type Tab = "home" | "checkin" | "history" | "settings";
 type Child = { id: number; name: string; customer_id: number; parent_name: string; parent_phone: string; photo_url?: string | null; notes?: string | null };
+type CafeOrderLine = { name: string; quantity: number; unit_price: number; line_total: number };
+type CafeOrder = { id: number; created_at: string; total: number; note?: string | null; items: CafeOrderLine[] };
+type Payment = { id: number; amount: number; method: string; tracking_code?: string | null; created_at: string; note?: string | null };
+type Invoice = {
+  id: number; invoice_number: string; customer_name?: string; description?: string; subtotal?: number;
+  total: number; paid_amount: number; remaining: number; status: string; tracking_code?: string | null;
+  satisfaction_rating?: number | null; issued_at?: string;
+  items: { description: string; quantity: number; unit_price: number; line_total: number }[];
+};
 type Visit = {
-  id: number; child_id: number; child_name: string; photo_url?: string | null; customer_id: number;
-  parent_name: string; parent_phone: string; checked_in_at: string; status: string;
+  id: number; child_id: number | null; child_name: string; photo_url?: string | null; customer_id: number;
+  parent_name: string; parent_phone: string; parent_email?: string | null; parent_notes?: string | null;
+  parent_relationship?: string | null; child_notes?: string | null; child_created_at?: string | null;
+  checked_in_at: string; checked_out_at?: string | null; status: string;
   elapsed_minutes: number; hourly_rate: number; rounding_minutes: number; grace_minutes: number;
-  billed_minutes: number; play_fee: number; cafe_total: number; estimated_total: number;
+  billed_minutes: number; play_fee: number; cafe_total: number; estimated_total: number; notes?: string | null;
+  invoice?: Invoice | null; orders?: CafeOrder[]; payments?: Payment[];
 };
 type Product = { id: number; sku: string; name: string; category: string; price: number; stock_quantity: number; is_available: boolean };
 type Pricing = { hourly_rate: number; rounding_minutes: number; grace_minutes: number };
-type Invoice = { id: number; invoice_number: string; total: number; paid_amount: number; remaining: number; status: string; items: { description: string; quantity: number; unit_price: number; line_total: number }[] };
+type TrackingResult = {
+  matched_code: string; matched_type: string; invoice: Invoice; visit?: Visit | null;
+  customer: { id: number | null; name: string; phone?: string | null; email?: string | null; notes?: string | null; relationship_type?: string | null };
+  payments: Payment[];
+};
 type Dashboard = { active_count: number; today_checkins: number; hourly_rate: number; rounding_minutes: number; grace_minutes: number; active_visits: Visit[] };
 
 const money = (value: number) => `${new Intl.NumberFormat("fa-IR").format(Math.max(0, Math.round(value || 0)))} تومان`;
@@ -87,6 +103,17 @@ export default function StaffDashboard() {
   const [payMethod, setPayMethod] = useState<"card" | "cash">("card");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [clock, setClock] = useState(Date.now());
+  const [expandedVisitId, setExpandedVisitId] = useState<number | null>(null);
+  const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
+  const [savingNoteId, setSavingNoteId] = useState<number | null>(null);
+  const [trackingCode, setTrackingCode] = useState("");
+  const [trackingResult, setTrackingResult] = useState<TrackingResult | null>(null);
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [latestPaymentReceipt, setLatestPaymentReceipt] = useState<{ invoiceCode?: string; paymentCode?: string; amount: number } | null>(null);
+  const [productForm, setProductForm] = useState({ name: "", category: "عمومی", price: 0, stock_quantity: 0 });
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [productDraft, setProductDraft] = useState({ name: "", category: "", price: 0, stock_quantity: 0, is_available: true });
 
   const refresh = useCallback(async (updatePricing = false) => {
     const [summary, menu] = await Promise.all([
@@ -126,7 +153,14 @@ export default function StaffDashboard() {
 
   useEffect(() => {
     if (tab !== "history") return;
-    staffRequest<Visit[]>("/admin/staff/history?limit=100").then(setHistory).catch(e => setError(e instanceof Error ? e.message : "بارگذاری سوابق انجام نشد."));
+    staffRequest<Visit[]>("/admin/staff/history?limit=100").then(rows => {
+      setHistory(rows);
+      setNoteDrafts(current => {
+        const next = { ...current };
+        rows.forEach(row => { if (next[row.id] === undefined) next[row.id] = row.notes || ""; });
+        return next;
+      });
+    }).catch(e => setError(e instanceof Error ? e.message : "بارگذاری سوابق انجام نشد."));
   }, [tab]);
 
   useEffect(() => {
@@ -194,10 +228,11 @@ export default function StaffDashboard() {
       if (notes.trim()) form.set("notes", notes.trim());
       if (photo) form.set("photo", photo);
 
-      createdChild = await staffRequest<Child>("/admin/staff/children", { method: "POST", body: form });
+      const savedChild = await staffRequest<Child>("/admin/staff/children", { method: "POST", body: form });
+      createdChild = savedChild;
       await staffRequest("/admin/staff/visits/check-in", {
         method: "POST",
-        body: JSON.stringify({ child_id: createdChild.id, notes: notes.trim() || null }),
+        body: JSON.stringify({ child_id: savedChild.id, notes: notes.trim() || null }),
       });
       started = true;
     } catch (e) {
@@ -243,6 +278,7 @@ export default function StaffDashboard() {
     try {
       const result = await staffRequest<{ invoice: Invoice }>(`/admin/staff/visits/${visit.id}/checkout`, { method: "POST" });
       setInvoice(result.invoice);
+      setLatestPaymentReceipt(null);
       setToast("تایمر متوقف شد و فاکتور صادر شد.");
     } catch (e) { setError(e instanceof Error ? e.message : "تسویه انجام نشد."); return; }
     await refreshSafely("تایمر متوقف شد و فاکتور صادر شد");
@@ -252,12 +288,101 @@ export default function StaffDashboard() {
     if (!invoice || invoice.remaining <= 0) return;
     setPaying(true); setError("");
     try {
-      await staffRequest(`/admin/staff/invoices/${invoice.id}/pay`, { method: "POST", body: JSON.stringify({ method: payMethod }) });
-      setInvoice(null);
-      setToast("پرداخت با موفقیت ثبت شد.");
+      const result = await staffRequest<{ payment_tracking_code: string; invoice_tracking_code: string; amount: number; remaining: number; status: string }>(`/admin/staff/invoices/${invoice.id}/pay`, { method: "POST", body: JSON.stringify({ method: payMethod }) });
+      setLatestPaymentReceipt({ invoiceCode: result.invoice_tracking_code, paymentCode: result.payment_tracking_code, amount: result.amount });
+      setInvoice({ ...invoice, paid_amount: invoice.paid_amount + result.amount, remaining: result.remaining, status: result.status });
+      setToast("پرداخت با موفقیت ثبت شد؛ کد پیگیری را به مشتری اعلام کن.");
     } catch (e) { setError(e instanceof Error ? e.message : "ثبت پرداخت انجام نشد."); return; }
     finally { setPaying(false); }
     await refreshSafely("پرداخت ثبت شد");
+  };
+
+  const payHistoryInvoice = async (item: Visit, method: string) => {
+    if (!item.invoice || item.invoice.remaining <= 0) return;
+    const normalizedMethod = method.trim().toLowerCase();
+    if (!["card", "cash", "transfer", "other"].includes(normalizedMethod)) {
+      setError("روش پرداخت معتبر نیست."); return;
+    }
+    try {
+      const result = await staffRequest<{ payment_tracking_code: string; invoice_tracking_code: string; amount: number }>(
+        `/admin/staff/invoices/${item.invoice.id}/pay`,
+        { method: "POST", body: JSON.stringify({ method: normalizedMethod }) },
+      );
+      setLatestPaymentReceipt({ invoiceCode: result.invoice_tracking_code, paymentCode: result.payment_tracking_code, amount: result.amount });
+      setToast("پرداخت ثبت شد. کد پیگیری را به مشتری اعلام کن.");
+      const rows = await staffRequest<Visit[]>("/admin/staff/history?limit=100");
+      setHistory(rows);
+    } catch (e) { setError(e instanceof Error ? e.message : "ثبت پرداخت انجام نشد."); }
+  };
+
+  const saveVisitNote = async (visitId: number) => {
+    setSavingNoteId(visitId); setError("");
+    try {
+      const result = await staffRequest<{ notes: string | null }>(`/admin/staff/visits/${visitId}/notes`, {
+        method: "PATCH", body: JSON.stringify({ notes: noteDrafts[visitId] || null }),
+      });
+      setVisits(rows => rows.map(row => row.id === visitId ? { ...row, notes: result.notes } : row));
+      setHistory(rows => rows.map(row => row.id === visitId ? { ...row, notes: result.notes } : row));
+      setToast("یادداشت داخلی ذخیره شد.");
+    } catch (e) { setError(e instanceof Error ? e.message : "ذخیره یادداشت انجام نشد."); }
+    finally { setSavingNoteId(null); }
+  };
+
+  const saveSatisfaction = async (invoiceId: number, rating: number) => {
+    try {
+      await staffRequest(`/admin/staff/invoices/${invoiceId}/satisfaction`, {
+        method: "PATCH", body: JSON.stringify({ rating }),
+      });
+      setHistory(rows => rows.map(row => row.invoice?.id === invoiceId ? { ...row, invoice: { ...row.invoice!, satisfaction_rating: rating } } : row));
+      setInvoice(current => current?.id === invoiceId ? { ...current, satisfaction_rating: rating } : current);
+      setToast(`رضایت مشتری ${rating} از ۵ ثبت شد.`);
+    } catch (e) { setError(e instanceof Error ? e.message : "ثبت امتیاز رضایت انجام نشد."); }
+  };
+
+  const lookupTracking = async () => {
+    if (trackingCode.trim().length < 8) { setError("کد پیگیری را کامل وارد کن."); return; }
+    setTrackingLoading(true); setError(""); setTrackingResult(null);
+    try {
+      setTrackingResult(await staffRequest<TrackingResult>(`/admin/staff/tracking/${encodeURIComponent(trackingCode.trim())}`));
+    } catch (e) { setError(e instanceof Error ? e.message : "تراکنشی با این کد پیدا نشد."); }
+    finally { setTrackingLoading(false); }
+  };
+
+  const addProduct = async (event: FormEvent) => {
+    event.preventDefault(); setSavingProduct(true); setError("");
+    try {
+      const created = await staffRequest<Product>("/admin/staff/products", {
+        method: "POST", body: JSON.stringify(productForm),
+      });
+      setProducts(rows => [...rows, created]);
+      setProductForm({ name: "", category: "عمومی", price: 0, stock_quantity: 0 });
+      setToast("آیتم جدید بوفه اضافه شد.");
+    } catch (e) { setError(e instanceof Error ? e.message : "افزودن آیتم انجام نشد."); }
+    finally { setSavingProduct(false); }
+  };
+
+  const beginEditProduct = (product: Product) => {
+    setEditingProductId(product.id);
+    setProductDraft({ name: product.name, category: product.category, price: product.price, stock_quantity: product.stock_quantity, is_available: product.is_available });
+  };
+
+  const saveProduct = async (productId: number) => {
+    try {
+      const updated = await staffRequest<Product>(`/admin/staff/products/${productId}`, {
+        method: "PATCH", body: JSON.stringify(productDraft),
+      });
+      setProducts(rows => rows.map(row => row.id === productId ? updated : row));
+      setEditingProductId(null); setToast("اطلاعات آیتم بوفه به‌روزرسانی شد.");
+    } catch (e) { setError(e instanceof Error ? e.message : "ویرایش آیتم انجام نشد."); }
+  };
+
+  const disableProduct = async (product: Product) => {
+    if (!window.confirm(`آیتم «${product.name}» از فهرست سفارش خارج شود؟ سوابق قبلی آن حفظ می‌شود.`)) return;
+    try {
+      await staffRequest(`/admin/staff/products/${product.id}`, { method: "DELETE" });
+      setProducts(rows => rows.map(row => row.id === product.id ? { ...row, is_available: false } : row));
+      setToast("آیتم غیرفعال شد؛ سوابق سفارش‌های قبلی حفظ شدند.");
+    } catch (e) { setError(e instanceof Error ? e.message : "غیرفعال‌سازی آیتم انجام نشد."); }
   };
 
   const savePricing = async (event: FormEvent) => {
@@ -309,11 +434,11 @@ export default function StaffDashboard() {
           </section>
           {pricing.hourly_rate <= 0 && <div className="alert alert-warning"><AlertCircle size={19}/><span>برای فعال‌شدن پذیرش، ابتدا نرخ ساعتی بازی را در تنظیمات وارد کن.</span><button className="text-action" onClick={() => setTab("settings")}>تنظیم تعرفه</button></div>}
           <section className="section-heading"><div><h3>کودکان حاضر در خانه‌بازی</h3><p>تایمرها به‌صورت زنده به‌روزرسانی می‌شوند.</p></div><span className="section-count">{new Intl.NumberFormat("fa-IR").format(visits.length)} کودک</span></section>
-          {visits.length ? <div className="visit-grid">{visits.map(visit => <VisitCard key={visit.id} visit={visit} clock={clock} onCafe={() => openCafe(visit)} onCheckout={() => checkout(visit)}/>)}</div> : <EmptyState icon={<Baby size={32}/>} title="هنوز کودکی پذیرش نشده" text="با ثبت اولین کودک، تایمر حضور او در همین قسمت نمایش داده می‌شود." action={() => setTab("checkin")} actionText="شروع پذیرش"/>}
+          {visits.length ? <div className="visit-grid">{visits.map(visit => <VisitCard key={visit.id} visit={visit} clock={clock} noteValue={noteDrafts[visit.id] ?? visit.notes ?? ""} savingNote={savingNoteId === visit.id} onNoteChange={value => setNoteDrafts(current => ({ ...current, [visit.id]: value }))} onSaveNote={() => saveVisitNote(visit.id)} onCafe={() => openCafe(visit)} onCheckout={() => checkout(visit)}/>)}</div> : <EmptyState icon={<Baby size={32}/>} title="هنوز کودکی پذیرش نشده" text="با ثبت اولین کودک، تایمر حضور او در همین قسمت نمایش داده می‌شود." action={() => setTab("checkin")} actionText="شروع پذیرش"/>}
         </>}
 
         {tab === "checkin" && <>
-          <section className="welcome-row compact-welcome"><div><p className="eyebrow">پذیرش سریع</p><h2>کودک رو به خانه‌بازی خوش‌آمد بگو.</h2><p>اول پرونده قبلی را با شماره والد یا نام کودک پیدا کن؛ اگر تازه‌وارد است، پرونده‌اش را بساز.</p></div><div className="step-bubble"><span>۰۱</span><small>شناسایی کودک</small></div></section>
+          <section className="welcome-row compact-welcome"><div><p className="eyebrow">پذیرش سریع</p><h2>کودک رو به خانه‌بازی خوش‌آمد بگو.</h2><p>اول پرونده قبلی را با شماره والد یا نام کودک پیدا کن؛ اگر تازه‌وارد است، پرونده‌اش را بساز.</p></div><div className="step-bubble"><span>{selectedChild ? digits(selectedChild.id) : "—"}</span><small>{selectedChild ? "شناسه پرونده" : "شناسه کودک"}</small></div></section>
           <section className="panel search-panel"><div className="panel-title"><div className="title-icon purple-icon"><Search/></div><div><h3>جستجوی پرونده‌های قبلی</h3><p>شماره موبایل سرپرست یا نام کودک را وارد کن.</p></div></div><div className="search-line"><input value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === "Enter") runSearch(); }} placeholder="مثلاً ۰۹۱۲... یا نام کودک"/><button className="primary-button" onClick={runSearch} disabled={searching}><Search size={17}/>{searching ? "در حال جستجو…" : "جستجو"}</button></div>
             {searchResults.length > 0 && <div className="child-results">{searchResults.map(child => <div className={`child-result ${selectedChild?.id === child.id ? "selected" : ""}`} key={child.id}><ChildAvatar photoPath={child.photo_url} name={child.name} size="medium"/><div className="child-result-info"><b>{child.name}</b><span>{child.parent_name} · <bdi dir="ltr">{child.parent_phone}</bdi></span></div><button className="outline-button" onClick={() => setSelectedChild(child)}>{selectedChild?.id === child.id ? <><Check size={16}/>انتخاب شد</> : "انتخاب"}</button></div>)}</div>}
             {query.trim().length >= 2 && !searching && searchResults.length === 0 && <p className="no-results">پرونده‌ای پیدا نشد. می‌توانی کودک جدید ثبت کنی.</p>}
@@ -339,10 +464,21 @@ export default function StaffDashboard() {
         </>}
 
         {tab === "history" && <>
-          <section className="welcome-row compact-welcome"><div><p className="eyebrow">گزارش پذیرش</p><h2>سوابق مراجعه کودکان</h2><p>آخرین مراجعه‌های تکمیل‌شده و مبلغ نهایی آن‌ها.</p></div><div className="step-bubble"><FileClock size={23}/><small>۱۰۰ مورد اخیر</small></div></section>
-          <section className="panel history-panel"><div className="section-heading inside-heading"><div><h3>مراجعه‌های اخیر</h3><p>اطلاعات مالی بر اساس فاکتور ثبت‌شده است.</p></div><button className="outline-button" onClick={() => staffRequest<Visit[]>("/admin/staff/history?limit=100").then(setHistory).catch(e => setError(e.message))}><RefreshCw size={15}/>به‌روزرسانی</button></div>
-            {history.length ? <div className="history-list">{history.map(item => <div className="history-row" key={item.id}><ChildAvatar photoPath={item.photo_url} name={item.child_name} size="small"/><div className="history-main"><b>{item.child_name}</b><span>{item.parent_name} · <bdi dir="ltr">{item.parent_phone}</bdi></span></div><div className="history-duration"><Clock3 size={15}/>{durationText(item.elapsed_minutes)}</div><b className="history-total">{money(item.estimated_total)}</b></div>)}</div> : <EmptyState icon={<History size={30}/>} title="هنوز سابقه‌ای ثبت نشده" text="پس از پایان اولین مراجعه، سوابق در این بخش قرار می‌گیرند."/>}
+          <section className="welcome-row compact-welcome"><div><p className="eyebrow">گزارش پذیرش</p><h2>سوابق مراجعه کودکان</h2><p>جزئیات مراجعه، سفارش‌های بوفه، پرداخت‌ها و مانده حساب را بررسی کن.</p></div><div className="step-bubble"><FileClock size={23}/><small>۱۰۰ مورد اخیر</small></div></section>
+          <section className="panel tracking-panel">
+            <div className="panel-title"><div className="title-icon purple-icon"><Search/></div><div><h3>پیگیری با کد رهگیری</h3><p>کد پیگیری فاکتور یا رسید پرداخت را از مشتری بگیر و وارد کن.</p></div></div>
+            <div className="tracking-search"><input value={trackingCode} onChange={e => setTrackingCode(e.target.value.toUpperCase())} onKeyDown={e => { if (e.key === "Enter") lookupTracking(); }} placeholder="مثلاً PC-YYMMDD-XXXXXXXX" dir="ltr"/><button className="primary-button" onClick={lookupTracking} disabled={trackingLoading}>{trackingLoading ? "در حال جستجو…" : "پیگیری"}</button></div>
+            {trackingResult && <div className="tracking-result"><div className="tracking-result-head"><b>{trackingResult.visit?.child_name || trackingResult.customer.name}</b><span>{trackingResult.invoice.status === "paid" ? "پرداخت‌شده" : `مانده ${money(trackingResult.invoice.remaining)}`}</span></div><p>سرپرست: {trackingResult.customer.name} · <bdi dir="ltr">{trackingResult.customer.phone || "—"}</bdi>{trackingResult.customer.email ? ` · ${trackingResult.customer.email}` : ""}</p>{trackingResult.customer.notes && <p>یادداشت پرونده سرپرست: {trackingResult.customer.notes}</p>}<div className="tracking-result-grid">{trackingResult.visit?.child_notes && <span>یادداشت پرونده کودک <b>{trackingResult.visit.child_notes}</b></span>}<span>شماره فاکتور <b>{trackingResult.invoice.invoice_number}</b></span><span>کل مبلغ <b>{money(trackingResult.invoice.total)}</b></span><span>پرداخت‌شده <b>{money(trackingResult.invoice.paid_amount)}</b></span><span>کد فاکتور <bdi dir="ltr">{trackingResult.invoice.tracking_code}</bdi></span></div>
+              <div className="tracking-invoice-lines"><b>ریز اقلام فاکتور</b>{trackingResult.invoice.items.map((line, index) => <div key={`${line.description}-${index}`}><span>{line.description} × {line.quantity}</span><b>{money(line.line_total)}</b></div>)}</div>
+              {trackingResult.visit && <div className="order-history-block"><b>سفارش‌های بوفه</b>{trackingResult.visit.orders?.length ? trackingResult.visit.orders.map(order => <div className="order-history-row" key={order.id}><span>{order.items.map(line => `${line.name} × ${line.quantity}`).join("، ")}</span><b>{money(order.total)}</b></div>) : <small>سفارشی ثبت نشده است.</small>}</div>}
+              <div className="tracking-payments"><b>تراکنش‌های پرداخت</b>{trackingResult.payments.length ? trackingResult.payments.map(payment => <div key={payment.id}><span>{payment.method === "card" ? "کارت‌خوان" : payment.method === "cash" ? "نقدی" : payment.method} · {new Date(payment.created_at).toLocaleString("fa-IR")}</span><b>{money(payment.amount)}</b><code dir="ltr">{payment.tracking_code}</code></div>) : <small>پرداختی ثبت نشده است.</small>}</div>
+              <div className="tracking-result-actions"><button className="outline-button" onClick={() => navigator.clipboard?.writeText(trackingResult.invoice.tracking_code || trackingResult.matched_code)}>کپی کد فاکتور</button><button className="outline-button" onClick={() => setTrackingResult(null)}>بستن نتیجه</button></div>
+            </div>}
           </section>
+          <section className="panel history-panel"><div className="section-heading inside-heading"><div><h3>مراجعه‌های اخیر</h3><p>موارد پرداخت‌نشده و تسویه‌نشده مشخص شده‌اند.</p></div><button className="outline-button" onClick={() => staffRequest<Visit[]>("/admin/staff/history?limit=100").then(setHistory).catch(e => setError(e.message))}><RefreshCw size={15}/>به‌روزرسانی</button></div>
+            {history.length ? <div className="history-list">{history.map(item => <HistoryCard key={item.id} item={item} expanded={expandedVisitId === item.id} noteValue={noteDrafts[item.id] ?? item.notes ?? ""} savingNote={savingNoteId === item.id} onToggle={() => setExpandedVisitId(current => current === item.id ? null : item.id)} onNoteChange={value => setNoteDrafts(current => ({ ...current, [item.id]: value }))} onSaveNote={() => saveVisitNote(item.id)} onPay={method => payHistoryInvoice(item, method)} onRate={rating => item.invoice && saveSatisfaction(item.invoice.id, rating)} />)}</div> : <EmptyState icon={<History size={30}/>} title="هنوز سابقه‌ای ثبت نشده" text="پس از پایان اولین مراجعه، سوابق در این بخش قرار می‌گیرند."/>}
+          </section>
+          {latestPaymentReceipt && <section className="payment-receipt-card"><div><CheckCircle2/><b>رسید پرداخت ثبت شد</b><span>مبلغ: {money(latestPaymentReceipt.amount)}</span></div><p>کد فاکتور: <bdi dir="ltr">{latestPaymentReceipt.invoiceCode || "—"}</bdi></p><p>کد پیگیری پرداخت: <bdi dir="ltr">{latestPaymentReceipt.paymentCode || "—"}</bdi></p><button className="outline-button" onClick={() => { const text = `کد فاکتور: ${latestPaymentReceipt.invoiceCode || ""}\nکد پرداخت: ${latestPaymentReceipt.paymentCode || ""}`; navigator.clipboard?.writeText(text); setToast("کدهای پیگیری کپی شدند."); }}>کپی کدها</button></section>}
         </>}
 
         {tab === "settings" && <>
@@ -350,7 +486,10 @@ export default function StaffDashboard() {
           <section className="panel pricing-panel"><div className="panel-title"><div className="title-icon orange-icon"><Wallet/></div><div><h3>قیمت‌گذاری زمان حضور</h3><p>قیمت به تومان وارد می‌شود و در فاکتور نهایی ثبت خواهد شد.</p></div></div>
             <form onSubmit={savePricing} className="pricing-form"><label className="field-wrap rate-field"><span>هزینه هر ساعت بازی <b>*</b></span><div className="money-input"><input type="number" min="0" step="1000" value={pricing.hourly_rate} onChange={e => setPricing({ ...pricing, hourly_rate: Number(e.target.value) })} required/><span>تومان</span></div><small>مثلاً ۱۸۰۰۰۰ تومان برای هر ۶۰ دقیقه</small></label><div className="form-grid pricing-grid"><label className="field-wrap"><span>گرد کردن زمان</span><select value={pricing.rounding_minutes} onChange={e => setPricing({ ...pricing, rounding_minutes: Number(e.target.value) })}><option value={1}>هر دقیقه</option><option value={5}>هر ۵ دقیقه</option><option value={10}>هر ۱۰ دقیقه</option><option value={15}>هر ۱۵ دقیقه</option><option value={30}>هر ۳۰ دقیقه</option><option value={60}>هر ۶۰ دقیقه</option></select><small>مثلاً ۳۴ دقیقه با گام ۱۵، برابر ۴۵ دقیقه محاسبه می‌شود.</small></label><label className="field-wrap"><span>زمان ارفاق رایگان</span><div className="money-input"><input type="number" min="0" max="180" value={pricing.grace_minutes} onChange={e => setPricing({ ...pricing, grace_minutes: Number(e.target.value) })}/><span>دقیقه</span></div><small>در صورت نیاز؛ برای مثال ۵ دقیقه تأخیر بدون هزینه.</small></label></div><div className="pricing-example"><div><span>نمونه محاسبه با تعرفه فعلی</span><b>{money(pricing.hourly_rate)}</b></div><p>اگر کودک ۳۴ دقیقه حضور داشته باشد و گرد کردن روی {new Intl.NumberFormat("fa-IR").format(pricing.rounding_minutes)} دقیقه باشد، زمان قابل محاسبه ۴۵ دقیقه خواهد بود.</p></div><button className="primary-button large-button" type="submit" disabled={savingPricing}>{savingPricing ? "در حال ذخیره…" : "ذخیره تعرفه"}<Check size={18}/></button></form>
           </section>
-          <section className="panel menu-info-panel"><div className="panel-title"><div className="title-icon mint-icon"><Coffee/></div><div><h3>آیتم‌های بوفه</h3><p>فهرست زیر از موجودی ثبت‌شده در پنل مدیریت خوانده می‌شود.</p></div></div><div className="menu-preview">{products.map(product => <div key={product.id}><span>{product.name}<small>{product.category} · موجودی {new Intl.NumberFormat("fa-IR").format(product.stock_quantity)}</small></span><b>{money(product.price)}</b></div>)}</div><p className="muted-hint">برای افزودن محصول یا تغییر قیمت و موجودی، از بخش «کافه و صندوق» در پنل مدیریت اصلی استفاده کن.</p></section>
+          <section className="panel menu-info-panel"><div className="panel-title"><div className="title-icon mint-icon"><Coffee/></div><div><h3>مدیریت بوفه و موجودی</h3><p>افزودن آیتم، تغییر قیمت، اصلاح موجودی یا غیرفعال‌کردن محصول.</p></div></div>
+            <form className="product-add-form" onSubmit={addProduct}><Field label="نام آیتم" value={productForm.name} onChange={value => setProductForm(current => ({ ...current, name: value }))} placeholder="مثلاً آبمیوه" required/><Field label="دسته‌بندی" value={productForm.category} onChange={value => setProductForm(current => ({ ...current, category: value }))} placeholder="نوشیدنی / خوراکی" required/><label className="field-wrap"><span>قیمت (تومان)</span><input type="number" min="0" value={productForm.price} onChange={e => setProductForm(current => ({ ...current, price: Number(e.target.value) }))} required/></label><label className="field-wrap"><span>موجودی اولیه</span><input type="number" min="0" value={productForm.stock_quantity} onChange={e => setProductForm(current => ({ ...current, stock_quantity: Number(e.target.value) }))} required/></label><button className="primary-button" type="submit" disabled={savingProduct || !productForm.name.trim()}>{savingProduct ? "در حال افزودن…" : "افزودن آیتم"}<Plus size={17}/></button></form>
+            <div className="product-admin-list">{products.map(product => <div className="product-admin-row" key={product.id}>{editingProductId === product.id ? <><label className="field-wrap"><span>نام</span><input value={productDraft.name} onChange={e => setProductDraft(current => ({ ...current, name: e.target.value }))}/></label><label className="field-wrap"><span>دسته</span><input value={productDraft.category} onChange={e => setProductDraft(current => ({ ...current, category: e.target.value }))}/></label><label className="field-wrap"><span>قیمت</span><input type="number" min="0" value={productDraft.price} onChange={e => setProductDraft(current => ({ ...current, price: Number(e.target.value) }))}/></label><label className="field-wrap"><span>موجودی</span><input type="number" min="0" value={productDraft.stock_quantity} onChange={e => setProductDraft(current => ({ ...current, stock_quantity: Number(e.target.value) }))}/></label><label className="product-active-toggle"><input type="checkbox" checked={productDraft.is_available} onChange={e => setProductDraft(current => ({ ...current, is_available: e.target.checked }))}/>فعال</label><button className="primary-button" onClick={() => saveProduct(product.id)}>ذخیره</button><button className="outline-button" onClick={() => setEditingProductId(null)}>لغو</button></> : <><div className="product-admin-info"><b>{product.name}</b><small>{product.category} · موجودی {new Intl.NumberFormat("fa-IR").format(product.stock_quantity)} · {product.is_available ? "فعال" : "غیرفعال"}</small></div><b>{money(product.price)}</b><button className="outline-button" onClick={() => beginEditProduct(product)}>ویرایش</button>{product.is_available && <button className="danger-quiet-button" onClick={() => disableProduct(product)}>غیرفعال‌سازی</button>}</>}</div>)}</div>
+          </section>
         </>}
       </div>
 
@@ -359,7 +498,7 @@ export default function StaffDashboard() {
 
     {cafeVisit && <div className="modal-backdrop" onClick={() => setCafeVisit(null)}><section className="modal-card cafe-modal" onClick={e => e.stopPropagation()}><div className="modal-header"><div><p className="eyebrow">سفارش بوفه</p><h3>افزودن خوراکی برای {cafeVisit.child_name}</h3></div><button className="icon-button" onClick={() => setCafeVisit(null)}><X/></button></div><div className="cafe-products">{products.filter(p => p.is_available).map(product => <div className="cafe-product" key={product.id}><div className="product-symbol"><Coffee size={20}/></div><div className="product-description"><b>{product.name}</b><small>{money(product.price)} · موجودی {new Intl.NumberFormat("fa-IR").format(product.stock_quantity)}</small></div><div className="quantity-stepper"><button onClick={() => addQuantity(product.id, -1)} disabled={!quantities[product.id]} aria-label="کم کردن"><Minus size={15}/></button><b>{new Intl.NumberFormat("fa-IR").format(quantities[product.id] || 0)}</b><button onClick={() => addQuantity(product.id, 1)} disabled={(quantities[product.id] || 0) >= product.stock_quantity} aria-label="زیاد کردن"><Plus size={15}/></button></div></div>)}</div><div className="modal-total"><span>جمع سفارش</span><b>{money(cafeSubtotal)}</b></div><button className="primary-button full-button" onClick={submitCafeOrder} disabled={savingOrder || cafeSubtotal <= 0}>{savingOrder ? "در حال ثبت…" : "افزودن به حساب کودک"}<ArrowLeft size={18}/></button>{error && <p className="inline-error">{error}</p>}</section></div>}
 
-    {invoice && <div className="modal-backdrop" onClick={() => setInvoice(null)}><section className="modal-card invoice-modal" onClick={e => e.stopPropagation()}><div className="invoice-success"><span><CheckCircle2 size={28}/></span><p className="eyebrow">پایان مراجعه</p><h3>فاکتور صادر شد</h3><small>{invoice.invoice_number}</small></div><div className="invoice-lines">{invoice.items.map((line, i) => <div key={`${line.description}-${i}`}><span>{line.description}<small>{new Intl.NumberFormat("fa-IR").format(line.quantity)} × {money(line.unit_price)}</small></span><b>{money(line.line_total)}</b></div>)}</div><div className="invoice-total-line"><span>مبلغ قابل پرداخت</span><b>{money(invoice.remaining)}</b></div>{invoice.remaining > 0 ? <><div className="payment-methods"><button className={payMethod === "card" ? "selected" : ""} onClick={() => setPayMethod("card")}><CreditCard size={17}/>کارت‌خوان</button><button className={payMethod === "cash" ? "selected" : ""} onClick={() => setPayMethod("cash")}><Wallet size={17}/>نقدی</button></div><button className="primary-button full-button" onClick={payInvoice} disabled={paying}>{paying ? "در حال ثبت پرداخت…" : "ثبت پرداخت کامل"}<Check size={18}/></button></> : <div className="paid-message"><CheckCircle2 size={18}/>این فاکتور تسویه شده است.</div>}<button className="close-modal-button" onClick={() => setInvoice(null)}>بستن</button></section></div>}
+    {invoice && <div className="modal-backdrop" onClick={() => setInvoice(null)}><section className="modal-card invoice-modal" onClick={e => e.stopPropagation()}><div className="invoice-success"><span><CheckCircle2 size={28}/></span><p className="eyebrow">پایان مراجعه</p><h3>فاکتور صادر شد</h3><small>{invoice.invoice_number}</small></div><div className="tracking-code-box"><small>کد پیگیری مشتری</small><bdi dir="ltr">{invoice.tracking_code || "در حال تولید"}</bdi><button className="outline-button" onClick={() => invoice.tracking_code && navigator.clipboard?.writeText(invoice.tracking_code)}>کپی کد</button></div><div className="invoice-lines">{invoice.items.map((line, i) => <div key={`${line.description}-${i}`}><span>{line.description}<small>{new Intl.NumberFormat("fa-IR").format(line.quantity)} × {money(line.unit_price)}</small></span><b>{money(line.line_total)}</b></div>)}</div><div className="invoice-total-line"><span>مبلغ قابل پرداخت</span><b>{money(invoice.remaining)}</b></div><div className="invoice-rating"><b>رضایت کودک از تجربه بازی</b><SatisfactionStars value={invoice.satisfaction_rating || 0} onChange={rating => saveSatisfaction(invoice.id, rating)}/><small>از خود کودک بپرس از ۱ تا ۵ ستاره به تجربه بازی بدهد.</small></div>{invoice.remaining > 0 ? <><div className="payment-methods"><button className={payMethod === "card" ? "selected" : ""} onClick={() => setPayMethod("card")}><CreditCard size={17}/>کارت‌خوان</button><button className={payMethod === "cash" ? "selected" : ""} onClick={() => setPayMethod("cash")}><Wallet size={17}/>نقدی</button></div><button className="primary-button full-button" onClick={payInvoice} disabled={paying}>{paying ? "در حال ثبت پرداخت…" : "ثبت پرداخت کامل"}<Check size={18}/></button></> : <div className="paid-message"><CheckCircle2 size={18}/>این فاکتور تسویه شده است.</div>}{latestPaymentReceipt?.paymentCode && <div className="tracking-code-box"><small>کد پیگیری پرداخت</small><bdi dir="ltr">{latestPaymentReceipt.paymentCode}</bdi></div>}<button className="close-modal-button" onClick={() => setInvoice(null)}>بستن</button></section></div>}
 
     {toast && <div className="toast-message"><CheckCircle2 size={18}/>{toast}</div>}
   </div>;
@@ -369,15 +508,52 @@ function StatCard({ icon, label, value, unit, tone }: { icon: React.ReactNode; l
   return <div className={`stat-card ${tone}`}><div className="stat-icon">{icon}</div><div className="stat-copy"><span>{label}</span><b>{value}</b>{unit && <small>{unit}</small>}</div></div>;
 }
 
-function VisitCard({ visit, clock, onCafe, onCheckout }: { visit: Visit; clock: number; onCafe: () => void; onCheckout: () => void }) {
+function VisitCard({ visit, clock, noteValue, savingNote, onNoteChange, onSaveNote, onCafe, onCheckout }: {
+  visit: Visit; clock: number; noteValue: string; savingNote: boolean;
+  onNoteChange: (value: string) => void; onSaveNote: () => void; onCafe: () => void; onCheckout: () => void;
+}) {
   const elapsedMinutes = Math.ceil(elapsedSecondsSince(visit.checked_in_at, clock) / 60);
   const cost = estimate(visit, elapsedMinutes);
   const [showDetails, setShowDetails] = useState(false);
   return <article className="visit-card"><div className="visit-card-top"><ChildAvatar photoPath={visit.photo_url} name={visit.child_name} size="large"/><div className="visit-child-info"><div className="visit-child-heading"><h4>{visit.child_name}</h4><span className="active-badge"><i/>در حال بازی</span></div><p>{visit.parent_name}</p><small dir="ltr">{visit.parent_phone}</small></div><div className="visit-elapsed"><span>زمان حضور</span><b className="live-timer" dir="ltr" aria-label={`مدت حضور ${liveDurationText(visit.checked_in_at, clock)}`}><Clock3 size={16}/>{liveDurationText(visit.checked_in_at, clock)}</b></div></div>
     <div className="visit-card-mid"><div><span>هزینه بازی</span><b>{visit.hourly_rate > 0 ? money(cost.amount) : "تعرفه تنظیم نشده"}</b><small>{cost.minutes ? `${new Intl.NumberFormat("fa-IR").format(cost.minutes)} دقیقه محاسبه‌شده` : ""}</small></div><div><span>بوفه</span><b>{money(visit.cafe_total || 0)}</b></div><div className="visit-estimate"><span>جمع تخمینی</span><b>{money(cost.amount + (visit.cafe_total || 0))}</b></div></div>
     <div className="visit-card-actions"><button className="outline-button cafe-action" onClick={onCafe}><Coffee size={17}/>افزودن بوفه</button><button className="checkout-button" onClick={onCheckout}><Wallet size={17}/>تسویه و خروج</button></div>
-    <button className="details-toggle" onClick={() => setShowDetails(v => !v)}>{showDetails ? "بستن جزئیات" : "جزئیات زمان و تعرفه"}<ChevronDown size={15} className={showDetails ? "rotated" : ""}/></button>
-    {showDetails && <div className="visit-details"><span>شروع حضور: {new Date(visit.checked_in_at).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })}</span><span>نرخ ساعتی ثبت‌شده: {money(visit.hourly_rate)}</span><span>گام محاسبه: {new Intl.NumberFormat("fa-IR").format(visit.rounding_minutes)} دقیقه</span></div>}
+    <button className="details-toggle" onClick={() => setShowDetails(v => !v)}>{showDetails ? "بستن جزئیات" : "جزئیات و یادداشت داخلی"}<ChevronDown size={15} className={showDetails ? "rotated" : ""}/></button>
+    {showDetails && <div className="visit-details"><span>شروع حضور: {new Date(visit.checked_in_at).toLocaleString("fa-IR")}</span><span>نرخ ساعتی ثبت‌شده: {money(visit.hourly_rate)}</span><span>گام محاسبه: {new Intl.NumberFormat("fa-IR").format(visit.rounding_minutes)} دقیقه</span><label className="internal-note-editor"><b>یادداشت داخلی برای این مراجعه</b><textarea value={noteValue} onChange={e => onNoteChange(e.target.value)} maxLength={2000} placeholder="مثلاً حساسیت غذایی، وسیله شخصی یا نکته‌ای که باید هنگام خروج یادمان بماند…"/><button className="outline-button" onClick={onSaveNote} disabled={savingNote}>{savingNote ? "در حال ذخیره…" : "ذخیره یادداشت"}</button></label></div>}
+  </article>;
+}
+
+function SatisfactionStars({ value, onChange }: { value: number; onChange: (rating: number) => void }) {
+  return <div className="satisfaction-stars" role="group" aria-label="امتیاز رضایت از یک تا پنج ستاره">{[1, 2, 3, 4, 5].map(star => <button type="button" key={star} className={star <= value ? "selected" : ""} onClick={() => onChange(star)} aria-label={`${star} ستاره`} title={`${star} از ۵`}><span>★</span></button>)}<small>{value ? `${value} از ۵` : "ثبت نشده"}</small></div>;
+}
+
+function HistoryCard({ item, expanded, noteValue, savingNote, onToggle, onNoteChange, onSaveNote, onPay, onRate }: {
+  item: Visit; expanded: boolean; noteValue: string; savingNote: boolean;
+  onToggle: () => void; onNoteChange: (value: string) => void; onSaveNote: () => void;
+  onPay: (method: string) => void; onRate: (rating: number) => void;
+}) {
+  const [method, setMethod] = useState("card");
+  const invoice = item.invoice;
+  const isUnpaid = !!invoice && invoice.remaining > 0;
+  return <article className={`history-card ${expanded ? "expanded" : ""}`}>
+    <button className="history-row history-row-button" onClick={onToggle} aria-expanded={expanded}>
+      <ChildAvatar photoPath={item.photo_url} name={item.child_name} size="small"/>
+      <div className="history-main"><b>{item.child_name}</b><span>{item.parent_name} · <bdi dir="ltr">{item.parent_phone}</bdi></span><small>کد پرونده: {item.child_id ?? "—"} · مراجعه #{item.id}</small></div>
+      <div className="history-duration"><Clock3 size={15}/>{durationText(item.elapsed_minutes)}</div>
+      <b className="history-total">{money(invoice?.total ?? item.estimated_total)}</b>
+      <span className={`invoice-status ${invoice?.status === "paid" ? "is-paid" : "is-unpaid"}`}>{!invoice ? "بدون فاکتور" : invoice.remaining <= 0 ? "پرداخت‌شده" : invoice.paid_amount > 0 ? "پرداخت ناقص" : "پرداخت‌نشده"}</span>
+      <ChevronDown className={expanded ? "rotated" : ""} size={18}/>
+    </button>
+    {expanded && <div className="history-expanded">
+      <div className="history-facts"><span>ورود: <b>{new Date(item.checked_in_at).toLocaleString("fa-IR")}</b></span><span>خروج: <b>{item.checked_out_at ? new Date(item.checked_out_at).toLocaleString("fa-IR") : "—"}</b></span><span>زمان محاسبه‌شده: <b>{durationText(item.billed_minutes)}</b></span><span>هزینه بازی: <b>{money(item.play_fee)}</b></span><span>هزینه بوفه: <b>{money(item.cafe_total)}</b></span><span>مبلغ کل: <b>{money(invoice?.total ?? item.estimated_total)}</b></span></div>
+      <section className="history-detail-section"><b>ریز سفارش‌های بوفه</b>{item.orders?.length ? item.orders.map(order => <div className="order-history-row" key={order.id}><div><span>{order.items.map(line => `${line.name} × ${line.quantity}`).join("، ")}</span><small>{new Date(order.created_at).toLocaleString("fa-IR")}{order.note ? ` · ${order.note}` : ""}</small></div><b>{money(order.total)}</b></div>) : <small>برای این مراجعه سفارش بوفه ثبت نشده است.</small>}</section>
+      {invoice && <section className="history-detail-section"><div className="history-detail-title"><b>فاکتور و وضعیت پرداخت</b><b>{invoice.invoice_number}</b></div><div className="invoice-items-history">{invoice.items.map((line, index) => <div key={`${line.description}-${index}`}><span>{line.description} × {line.quantity}</span><b>{money(line.line_total)}</b></div>)}</div><div className="history-financial-grid"><span>مبلغ فاکتور <b>{money(invoice.total)}</b></span><span>پرداخت‌شده <b>{money(invoice.paid_amount)}</b></span><span>مانده <b>{money(invoice.remaining)}</b></span></div><p className="tracking-code-inline">کد پیگیری فاکتور: <bdi dir="ltr">{invoice.tracking_code || "—"}</bdi></p>
+        {item.payments?.length ? <div className="tracking-payments"><b>رسیدهای پرداخت</b>{item.payments.map(payment => <div key={payment.id}><span>{payment.method === "card" ? "کارت‌خوان" : payment.method === "cash" ? "نقدی" : payment.method} · {new Date(payment.created_at).toLocaleString("fa-IR")}</span><b>{money(payment.amount)}</b><code dir="ltr">{payment.tracking_code || "—"}</code></div>)}</div> : <small>هنوز پرداختی ثبت نشده است.</small>}
+        <div className="history-rating"><b>رضایت کودک</b><SatisfactionStars value={invoice.satisfaction_rating || 0} onChange={onRate}/></div>
+        {isUnpaid && <div className="history-pay-row"><label className="field-wrap"><span>روش پرداخت</span><select value={method} onChange={e => setMethod(e.target.value)}><option value="card">کارت‌خوان</option><option value="cash">نقدی</option><option value="transfer">کارت‌به‌کارت</option><option value="other">سایر</option></select></label><button className="primary-button" onClick={() => onPay(method)}><Wallet size={16}/>ثبت پرداخت {money(invoice.remaining)}</button></div>}
+      </section>}
+      <section className="history-detail-section"><label className="internal-note-editor"><b>یادداشت داخلی این مراجعه</b><textarea value={noteValue} onChange={e => onNoteChange(e.target.value)} maxLength={2000} placeholder="نکته‌هایی که برای مراجعات بعدی یا پیگیری لازم است…"/><button className="outline-button" onClick={onSaveNote} disabled={savingNote}>{savingNote ? "در حال ذخیره…" : "ذخیره یادداشت"}</button></label></section>
+    </div>}
   </article>;
 }
 

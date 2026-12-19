@@ -1,81 +1,13 @@
 import Link from "next/link";
 import LegacyInteractions from "@/components/LegacyInteractions";
+import MagicMirror from "@/components/MagicMirror";
+import SiteMenu from "@/components/SiteMenu";
 
 export default function HomePage() {
   return (
     <div className="bg-warm-cream text-on-background antialiased selection:bg-primary-fixed selection:text-on-primary-fixed" dir="rtl">
 
-<header className="docked full-width top-0 sticky z-50 bg-surface-white/95 backdrop-blur-md shadow-sm">
-<div className="flex justify-between items-center w-full px-4 py-3 max-w-7xl mx-auto">
-<div className="flex items-center gap-3">
-<button aria-label="باز کردن منو" className="p-2 rounded-xl text-on-surface-variant hover:bg-primary-fixed/50 hover:text-primary active:scale-95 transition-all duration-200 flex items-center justify-center" id="menu-open-btn" type="button">
-<span className="material-symbols-outlined">menu</span>
-</button>
-<Link className="font-headline-sm text-headline-sm font-bold text-primary-container tracking-tight flex items-center gap-1.5" href="/">
-<span className="w-2.5 h-2.5 rounded-full bg-[#FFCA58] inline-block"></span>
-<span>پلی‌سنتر</span>
-</Link>
-</div>
-
-<nav className="hidden md:flex items-center gap-6">
-<Link className="font-label-lg text-label-lg text-primary-container font-bold" href="/">صفحه اصلی</Link>
-<Link className="font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container transition-colors" href="/services">خدمات و بازی‌ها</Link>
-<Link className="font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container transition-colors" href="/birthday">پکیج‌های تولد</Link>
-<Link className="font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container transition-colors" href="/pricing">تعرفه‌ها</Link>
-<Link className="font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container transition-colors" href="/gallery">گالری تصاویر</Link>
-<Link className="font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container transition-colors" href="/faq">سوالات متداول</Link>
-</nav>
-<Link className="bg-primary-container text-on-primary font-label-lg text-label-lg px-4 py-2.5 rounded-xl shadow-sm hover:bg-primary active:scale-95 transition-all duration-200 flex items-center gap-1.5" href="/birthday">
-<span className="material-symbols-outlined text-[18px]">celebration</span>
-<span>رزرو جشن تولد</span>
-</Link>
-</div>
-</header>
-
-<div className="fixed inset-0 bg-on-surface/40 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300" id="drawer-backdrop"></div>
-<aside className="fixed top-0 right-0 z-50 rounded-l-3xl h-full w-72 bg-surface-white shadow-xl transform translate-x-full transition-transform duration-300 ease-out" id="navigation-drawer">
-<div className="flex flex-col gap-2 p-4 h-full">
-<div className="flex items-center justify-between px-2 py-3 mb-2">
-<span className="font-headline-sm text-headline-sm font-bold text-primary-container">پلی‌سنتر</span>
-<button aria-label="بستن منو" className="p-2 rounded-xl text-on-surface-variant hover:bg-primary-fixed/40 hover:text-primary active:scale-95 transition-all duration-200" id="menu-close-btn" type="button">
-<span className="material-symbols-outlined">close</span>
-</button>
-</div>
-<nav className="flex flex-col gap-1.5 flex-1">
-<Link className="drawer-link flex items-center gap-3 bg-primary-container text-on-primary rounded-xl px-4 py-3 font-bold font-label-lg text-label-lg active:scale-95 transition-all duration-200" href="/">
-<span className="material-symbols-outlined">home</span>
-<span>صفحه اصلی</span>
-</Link>
-<Link className="drawer-link flex items-center gap-3 text-on-surface-variant px-4 py-3 rounded-xl hover:bg-warm-cream hover:text-on-surface font-label-lg text-label-lg active:scale-95 transition-all duration-200" href="/services">
-<span className="material-symbols-outlined">attractions</span>
-<span>خدمات و بازی‌ها</span>
-</Link>
-<Link className="drawer-link flex items-center gap-3 text-on-surface-variant px-4 py-3 rounded-xl hover:bg-warm-cream hover:text-on-surface font-label-lg text-label-lg active:scale-95 transition-all duration-200" href="/birthday">
-<span className="material-symbols-outlined">celebration</span>
-<span>پکیج‌های تولد</span>
-</Link>
-<Link className="drawer-link flex items-center gap-3 text-on-surface-variant px-4 py-3 rounded-xl hover:bg-warm-cream hover:text-on-surface font-label-lg text-label-lg active:scale-95 transition-all duration-200" href="/pricing">
-<span className="material-symbols-outlined">payments</span>
-<span>تعرفه‌ها</span>
-</Link>
-<Link className="drawer-link flex items-center gap-3 text-on-surface-variant px-4 py-3 rounded-xl hover:bg-warm-cream hover:text-on-surface font-label-lg text-label-lg active:scale-95 transition-all duration-200" href="/gallery">
-<span className="material-symbols-outlined">photo_library</span>
-<span>گالری تصاویر</span>
-</Link>
-<Link className="drawer-link flex items-center gap-3 text-on-surface-variant px-4 py-3 rounded-xl hover:bg-warm-cream hover:text-on-surface font-label-lg text-label-lg active:scale-95 transition-all duration-200" href="/faq">
-<span className="material-symbols-outlined">help</span>
-<span>سوالات متداول</span>
-</Link>
-</nav>
-<div className="p-3 bg-warm-cream rounded-2xl border border-[#FFCA58]/30">
-<p className="font-label-sm text-label-sm text-on-surface-variant mb-2">رزرو سریع تلفنی</p>
-<a className="flex items-center gap-2 text-primary-container font-title-md text-title-md" href="tel:02188776655">
-<span className="material-symbols-outlined text-[20px]">call</span>
-<span>۰۲۱-۸۸۷۷۶۶۵۵</span>
-</a>
-</div>
-</div>
-</aside>
+<SiteMenu />
 <main className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 space-y-12 pb-16 pt-4">
 
 <section className="relative rounded-3xl overflow-hidden bg-surface-white ambient-shadow" id="hero">
@@ -92,16 +24,16 @@ export default function HomePage() {
             دنیایی از بازی، شادی و خاطره‌های قشنگ!
           </h1>
 <p className="font-body-lg text-body-lg text-on-surface-variant">
-            یک تجربه متفاوت از بازی و سرگرمی برای کوچولوها، در محیطی امن و پر از هیجان.
+            سالن بازی امن برای یک تا ده سال، کافه با دید کامل برای والدین، و آینه جادویی که چهره کودک را به شخصیت دلخواهش تبدیل می‌کند.
           </p>
 <div className="flex flex-col sm:flex-row gap-3 pt-2">
 <Link className="bg-primary-container text-on-primary font-label-lg text-label-lg px-6 py-3.5 rounded-2xl text-center shadow-sm hover:bg-primary active:scale-95 transition-all duration-200 flex items-center justify-center gap-2" href="/birthday">
 <span className="material-symbols-outlined text-[20px]">celebration</span>
 <span>رزرو جشن تولد</span>
 </Link>
-<Link className="bg-primary-fixed text-on-primary-fixed-variant font-label-lg text-label-lg px-6 py-3.5 rounded-2xl text-center hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200 flex items-center justify-center gap-2" href="/services">
-<span className="material-symbols-outlined text-[20px]">explore</span>
-<span>آشنایی با مجموعه</span>
+<Link className="bg-[#e8a317] text-[#3a2a00] font-label-lg text-label-lg px-6 py-3.5 rounded-2xl text-center hover:bg-[#d3920d] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2" href="/mirror">
+<span className="material-symbols-outlined text-[20px]">auto_awesome</span>
+<span>آینه جادویی را امتحان کن</span>
 </Link>
 </div>
 </div>
@@ -138,6 +70,8 @@ export default function HomePage() {
 </div>
 </section>
 
+<MagicMirror />
+
 <section className="relative rounded-3xl bg-sky-blue/10 p-5 md:p-8 space-y-6 overflow-hidden" id="services">
 <div className="pointer-events-none absolute -top-12 -left-12 w-36 h-36 rounded-full bg-sky-blue/20 blur-xl"></div>
 <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 relative z-10">
@@ -160,6 +94,7 @@ export default function HomePage() {
 <div className="p-5 space-y-2 flex-1">
 <h3 className="font-title-lg text-title-lg text-on-surface">استخر توپ</h3>
 <p className="font-body-md text-body-md text-on-surface-variant">استخر توپ بزرگ و ضدعفونی‌شده با توپ‌های نرم و استاندارد برای بازی ایمن کوچولوها.</p>
+<Link className="inline-flex text-label-lg font-label-lg text-[#9a3412]" href="/play">رزرو این سانس</Link>
 </div>
 </article>
 
@@ -170,6 +105,7 @@ export default function HomePage() {
 <div className="p-5 space-y-2 flex-1">
 <h3 className="font-title-lg text-title-lg text-on-surface">ترامپولین</h3>
 <p className="font-body-md text-body-md text-on-surface-variant">فضای پرش استاندارد با دیواره‌های محافظ نرم برای تخلیه انرژی و تقویت تعادل.</p>
+<Link className="inline-flex text-label-lg font-label-lg text-[#145a94]" href="/play?zone=move">سانس حرکتی</Link>
 </div>
 </article>
 
@@ -180,6 +116,7 @@ export default function HomePage() {
 <div className="p-5 space-y-2 flex-1">
 <h3 className="font-title-lg text-title-lg text-on-surface">بازی‌های حرکتی</h3>
 <p className="font-body-md text-body-md text-on-surface-variant">مسیرهای ماجراجویی، تونل‌ها و سرسره‌های مهیج برای تقویت مهارت‌های حرکتی کودکان.</p>
+<Link className="inline-flex text-label-lg font-label-lg text-[#145a94]" href="/play?zone=move">رزرو مسیر حرکتی</Link>
 </div>
 </article>
 
@@ -190,6 +127,7 @@ export default function HomePage() {
 <div className="p-5 space-y-2 flex-1">
 <h3 className="font-title-lg text-title-lg text-on-surface">فضای بازی کودکان</h3>
 <p className="font-body-md text-body-md text-on-surface-variant">بخش اختصاصی و آرام برای خردسالان با اسباب‌بازی‌های فکری، لگو و کف‌پوش نرم.</p>
+<Link className="inline-flex text-label-lg font-label-lg text-[#0f6f62]" href="/visit">امکانات این بخش</Link>
 </div>
 </article>
 
@@ -200,6 +138,7 @@ export default function HomePage() {
 <div className="p-5 space-y-2 flex-1">
 <h3 className="font-title-lg text-title-lg text-on-surface">کافه والدین</h3>
 <p className="font-body-md text-body-md text-on-surface-variant">فضای دنج با دید کامل به سالن بازی، همراه با نوشیدنی‌های گرم و سرد و میان‌وعده‌های سالم.</p>
+<Link className="inline-flex text-label-lg font-label-lg text-[#0f6f62]" href="/cafe">دیدن منوی کافه</Link>
 </div>
 </article>
 
@@ -210,6 +149,7 @@ export default function HomePage() {
 <div className="p-5 space-y-2 flex-1">
 <h3 className="font-title-lg text-title-lg text-on-surface">سالن جشن تولد</h3>
 <p className="font-body-md text-body-md text-on-surface-variant">اتاق‌های اختصاصی با دکوراسیون مدرن و تم‌های متنوع برای برگزاری جشن‌های به‌یادماندنی.</p>
+<Link className="inline-flex text-label-lg font-label-lg text-[#9a3412]" href="/birthday">رزرو سالن تولد</Link>
 </div>
 </article>
 </div>
@@ -602,7 +542,7 @@ export default function HomePage() {
 </div>
 </div>
 <div className="pt-4 text-center md:text-right font-label-sm text-label-sm text-on-surface-variant">
-        © ۱۴۰۳ پلی‌سنتر. تمامی حقوق محفوظ است.
+        © ۱۴۰۵ پلی‌سنتر. تمامی حقوق محفوظ است.
       </div>
 </div>
 </footer>

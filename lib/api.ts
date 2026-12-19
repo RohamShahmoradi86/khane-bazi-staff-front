@@ -82,6 +82,12 @@ export function getPublicServices() {
   return apiRequest<PublicService[]>(`/public/${TENANT_SLUG}/services`);
 }
 
+export type CafeMenuItem = { id: number; name: string; category: string; price: number; in_stock: boolean };
+
+export function getCafeMenu() {
+  return apiRequest<CafeMenuItem[]>(`/public/${TENANT_SLUG}/cafe-menu`);
+}
+
 export function getUnavailableTimeSlots(eventDate: string) {
   return apiRequest<{ event_date: string; unavailable_time_slots: string[] }>(
     `/public/${TENANT_SLUG}/availability?event_date=${encodeURIComponent(eventDate)}`,

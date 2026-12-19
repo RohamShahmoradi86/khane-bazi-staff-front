@@ -102,10 +102,10 @@ export default function ServicesPage() {
               ضدعفونی کامل توپ‌ها و سطوح در پایان هر سانس با نظارت مداوم مربیان متخصص.
             </span>
 </div>
-<a className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="#">
+<Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="/play">
 <span>رزرو سانس بازی</span>
 <span className="material-symbols-outlined text-lg">arrow_back</span>
-</a>
+</Link>
 </div>
 </div>
 </section>
@@ -130,10 +130,10 @@ export default function ServicesPage() {
               تورهای محافظ سرتاسری، استفاده الزامی از جوراب‌های ضدلغزش و حضور ناظر ایمنی.
             </span>
 </div>
-<a className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="#">
+<Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="/play?zone=move">
 <span>مشاهده سانس‌های حرکتی</span>
 <span className="material-symbols-outlined text-lg">arrow_back</span>
-</a>
+</Link>
 </div>
 </div>
 </section>
@@ -158,10 +158,10 @@ export default function ServicesPage() {
               حضور مجری و مربی اختصاصی برای سرگرمی کودکان و مدیریت کامل مراسم بدون دغدغه والدین.
             </span>
 </div>
-<a className="w-full inline-flex justify-center items-center gap-2 bg-secondary-container text-on-secondary-container py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-200" href="#">
+<Link className="w-full inline-flex justify-center items-center gap-2 bg-secondary-container text-on-secondary-container py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday">
 <span>استعلام و رزرو جشن تولد</span>
 <span className="material-symbols-outlined text-lg">cake</span>
-</a>
+</Link>
 </div>
 </div>
 </section>
@@ -186,10 +186,10 @@ export default function ServicesPage() {
               دید کامل به محوطه بازی از طریق دیوارهای شیشه‌ای عایق صدا و نمایشگرهای نظارتی.
             </span>
 </div>
-<a className="w-full inline-flex justify-center items-center gap-2 bg-primary-fixed text-on-primary-fixed py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="#">
+<Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-fixed text-on-primary-fixed py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="/cafe">
 <span>مشاهده منوی کافه</span>
 <span className="material-symbols-outlined text-lg">local_cafe</span>
-</a>
+</Link>
 </div>
 </div>
 </section>
@@ -214,10 +214,10 @@ export default function ServicesPage() {
               تهویه مطبوع مداوم، نظافت ساعتی سرویس‌ها و دسترسی کامل برای کالسکه و ویلچر.
             </span>
 </div>
-<a className="w-full inline-flex justify-center items-center gap-2 bg-primary-fixed text-on-primary-fixed py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="#">
+<Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-fixed text-on-primary-fixed py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="/visit">
 <span>اطلاعات دسترسی و پارکینگ</span>
 <span className="material-symbols-outlined text-lg">family_restroom</span>
-</a>
+</Link>
 </div>
 </div>
 </section>
@@ -242,10 +242,10 @@ export default function ServicesPage() {
               استفاده از رنگ‌ها و متریال کاملاً غیرسمی و قابل شستشو زیر نظر مربیان هنر کودک.
             </span>
 </div>
-<a className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="#">
+<Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="/workshops">
 <span>تقویم کارگاه‌های ویژه</span>
 <span className="material-symbols-outlined text-lg">event</span>
-</a>
+</Link>
 </div>
 </div>
 </section>

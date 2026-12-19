@@ -8,7 +8,7 @@ import {
   Menu, Minus, Plus, Search, Settings, ShieldCheck, ShoppingBag, Sparkles,
   UserRound, Users, Wallet, X, ImagePlus, RefreshCw, AlertCircle,
 } from "lucide-react";
-import { apiUrl, getToken, staffPhotoUrl, staffRequest } from "@/lib/api";
+import { apiUrl, getToken, staffPhotoUrl, staffRequest, toLatinDigits } from "@/lib/api";
 
 type Tab = "home" | "checkin" | "history" | "settings";
 type Child = { id: number; name: string; customer_id: number; parent_name: string; parent_phone: string; photo_url?: string | null; notes?: string | null };
@@ -139,7 +139,7 @@ export default function StaffDashboard() {
   };
 
   useEffect(() => {
-    if (!getToken()) { router.replace("/login"); return; }
+    if (!getToken()) { setLoading(false); router.replace("/login"); return; }
     setReady(true);
     refresh(true).catch(e => { if (!getToken()) router.replace("/login"); else setError(e instanceof Error ? e.message : "بارگذاری اطلاعات انجام نشد."); }).finally(() => setLoading(false));
   }, [router, refresh]);
@@ -147,9 +147,14 @@ export default function StaffDashboard() {
   useEffect(() => {
     if (!ready) return;
     const timer = window.setInterval(() => setClock(Date.now()), 1000);
-    const updater = window.setInterval(() => refresh().catch(() => { if (!getToken()) router.replace("/login"); }), 30000);
+    const updater = window.setInterval(() => {
+      refresh().catch(() => { if (!getToken()) router.replace("/login"); });
+      if (tab === "history") {
+        staffRequest<Visit[]>("/admin/staff/history?limit=100").then(rows => setHistory(rows)).catch(() => undefined);
+      }
+    }, 30000);
     return () => { window.clearInterval(timer); window.clearInterval(updater); };
-  }, [ready, refresh]);
+  }, [ready, refresh, tab]);
 
   useEffect(() => {
     if (tab !== "history") return;
@@ -189,6 +194,10 @@ export default function StaffDashboard() {
 
   const startVisit = async (child: Child) => {
     setError("");
+    if (pricing.hourly_rate <= 0) {
+      setError("تعرفه بازی هنوز تنظیم نشده است. ابتدا از بخش تعرفه‌ها، نرخ ساعتی را ثبت کن.");
+      return;
+    }
     try {
       await staffRequest("/admin/staff/visits/check-in", {
         method: "POST",
@@ -222,7 +231,7 @@ export default function StaffDashboard() {
     try {
       const form = new FormData();
       form.set("parent_name", parentName.trim());
-      form.set("parent_phone", parentPhone.trim());
+      form.set("parent_phone", toLatinDigits(parentPhone).trim());
       form.set("child_name", childName.trim());
       form.set("photo_consent", photo ? String(photoConsent) : "false");
       if (notes.trim()) form.set("notes", notes.trim());
@@ -343,7 +352,7 @@ export default function StaffDashboard() {
     if (trackingCode.trim().length < 8) { setError("کد پیگیری را کامل وارد کن."); return; }
     setTrackingLoading(true); setError(""); setTrackingResult(null);
     try {
-      setTrackingResult(await staffRequest<TrackingResult>(`/admin/staff/tracking/${encodeURIComponent(trackingCode.trim())}`));
+      setTrackingResult(await staffRequest<TrackingResult>(`/admin/staff/tracking/${encodeURIComponent(toLatinDigits(trackingCode).trim())}`));
     } catch (e) { setError(e instanceof Error ? e.message : "تراکنشی با این کد پیدا نشد."); }
     finally { setTrackingLoading(false); }
   };
@@ -440,14 +449,14 @@ export default function StaffDashboard() {
         {tab === "checkin" && <>
           <section className="welcome-row compact-welcome"><div><p className="eyebrow">پذیرش سریع</p><h2>کودک رو به خانه‌بازی خوش‌آمد بگو.</h2><p>اول پرونده قبلی را با شماره والد یا نام کودک پیدا کن؛ اگر تازه‌وارد است، پرونده‌اش را بساز.</p></div><div className="step-bubble"><span>{selectedChild ? digits(selectedChild.id) : "—"}</span><small>{selectedChild ? "شناسه پرونده" : "شناسه کودک"}</small></div></section>
           <section className="panel search-panel"><div className="panel-title"><div className="title-icon purple-icon"><Search/></div><div><h3>جستجوی پرونده‌های قبلی</h3><p>شماره موبایل سرپرست یا نام کودک را وارد کن.</p></div></div><div className="search-line"><input value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === "Enter") runSearch(); }} placeholder="مثلاً ۰۹۱۲... یا نام کودک"/><button className="primary-button" onClick={runSearch} disabled={searching}><Search size={17}/>{searching ? "در حال جستجو…" : "جستجو"}</button></div>
-            {searchResults.length > 0 && <div className="child-results">{searchResults.map(child => <div className={`child-result ${selectedChild?.id === child.id ? "selected" : ""}`} key={child.id}><ChildAvatar photoPath={child.photo_url} name={child.name} size="medium"/><div className="child-result-info"><b>{child.name}</b><span>{child.parent_name} · <bdi dir="ltr">{child.parent_phone}</bdi></span></div><button className="outline-button" onClick={() => setSelectedChild(child)}>{selectedChild?.id === child.id ? <><Check size={16}/>انتخاب شد</> : "انتخاب"}</button></div>)}</div>}
+            {searchResults.length > 0 && <div className="child-results">{searchResults.map(child => <div className={`child-result ${selectedChild?.id === child.id ? "selected" : ""}`} key={child.id}><ChildAvatar photoPath={child.photo_url} name={child.name} size="medium"/><div className="child-result-info"><b>{child.name}</b><span>{child.parent_name} · <bdi dir="ltr">{child.parent_phone}</bdi></span></div><button className="outline-button" onClick={() => { setSelectedChild(child); setNotes(""); }}>{selectedChild?.id === child.id ? <><Check size={16}/>انتخاب شد</> : "انتخاب"}</button></div>)}</div>}
             {query.trim().length >= 2 && !searching && searchResults.length === 0 && <p className="no-results">پرونده‌ای پیدا نشد. می‌توانی کودک جدید ثبت کنی.</p>}
-            {selectedChild && <div className="selected-child-box"><div className="selected-child-details"><ChildAvatar photoPath={selectedChild.photo_url} name={selectedChild.name} size="large"/><div><b>{selectedChild.name}</b><span>پرونده قبلی · {selectedChild.parent_name}</span><small dir="ltr">{selectedChild.parent_phone}</small></div></div><div className="selected-actions"><button className="outline-button" onClick={() => setSelectedChild(null)}>تغییر انتخاب</button><button className="primary-button" onClick={() => startVisit(selectedChild)}><Clock3 size={17}/>شروع تایمر بازی</button></div></div>}
+            {selectedChild && <div className="selected-child-box"><div className="selected-child-details"><ChildAvatar photoPath={selectedChild.photo_url} name={selectedChild.name} size="large"/><div><b>{selectedChild.name}</b><span>پرونده قبلی · {selectedChild.parent_name}</span><small dir="ltr">{selectedChild.parent_phone}</small></div></div><label className="field-wrap"><span>توضیحات این مراجعه <small>اختیاری</small></span><input value={notes} onChange={e => setNotes(e.target.value)} placeholder="مثلاً حساسیت غذایی یا نکته مهم"/></label><div className="selected-actions"><button className="outline-button" onClick={() => { setSelectedChild(null); setNotes(""); }}>تغییر انتخاب</button><button className="primary-button" onClick={() => startVisit(selectedChild)}><Clock3 size={17}/>شروع تایمر بازی</button></div></div>}
           </section>
           {!selectedChild && <section className="panel new-child-panel"><div className="panel-title"><div className="title-icon mint-icon"><UserRound/></div><div><h3>ساخت پرونده کودک جدید</h3><p>اطلاعات سرپرست و کودک را ثبت کن و عکس شناسایی بگیر.</p></div><span className="new-label">مشتری جدید</span></div>
             <form onSubmit={createAndStart} className="new-child-form">
               <div className="form-section-title"><span>۱</span>اطلاعات سرپرست</div>
-              <div className="form-grid"><Field label="نام سرپرست" value={parentName} onChange={setParentName} placeholder="نام و نام خانوادگی" required/><Field label="شماره موبایل" value={parentPhone} onChange={setParentPhone} placeholder="09xxxxxxxxx" inputMode="tel" required dir="ltr"/></div>
+              <div className="form-grid"><Field label="نام سرپرست" value={parentName} onChange={setParentName} placeholder="نام و نام خانوادگی" required/><Field label="شماره موبایل" value={parentPhone} onChange={value => setParentPhone(toLatinDigits(value))} placeholder="09xxxxxxxxx" inputMode="tel" required dir="ltr"/></div>
               <div className="form-section-title child-section-title"><span>۲</span>مشخصات کودک</div>
               <div className="form-grid"><Field label="نام کودک" value={childName} onChange={setChildName} placeholder="نام کودک" required/><label className="field-wrap"><span>توضیحات داخلی <small>اختیاری</small></span><input value={notes} onChange={e => setNotes(e.target.value)} placeholder="مثلاً حساسیت غذایی یا نکته مهم"/></label></div>
               <div className="form-section-title child-section-title"><span>۳</span>عکس شناسایی کودک</div>
@@ -467,7 +476,7 @@ export default function StaffDashboard() {
           <section className="welcome-row compact-welcome"><div><p className="eyebrow">گزارش پذیرش</p><h2>سوابق مراجعه کودکان</h2><p>جزئیات مراجعه، سفارش‌های بوفه، پرداخت‌ها و مانده حساب را بررسی کن.</p></div><div className="step-bubble"><FileClock size={23}/><small>۱۰۰ مورد اخیر</small></div></section>
           <section className="panel tracking-panel">
             <div className="panel-title"><div className="title-icon purple-icon"><Search/></div><div><h3>پیگیری با کد رهگیری</h3><p>کد پیگیری فاکتور یا رسید پرداخت را از مشتری بگیر و وارد کن.</p></div></div>
-            <div className="tracking-search"><input value={trackingCode} onChange={e => setTrackingCode(e.target.value.toUpperCase())} onKeyDown={e => { if (e.key === "Enter") lookupTracking(); }} placeholder="مثلاً PC-YYMMDD-XXXXXXXX" dir="ltr"/><button className="primary-button" onClick={lookupTracking} disabled={trackingLoading}>{trackingLoading ? "در حال جستجو…" : "پیگیری"}</button></div>
+            <div className="tracking-search"><input value={trackingCode} onChange={e => setTrackingCode(toLatinDigits(e.target.value).toUpperCase())} onKeyDown={e => { if (e.key === "Enter") lookupTracking(); }} placeholder="مثلاً PC-YYMMDD-XXXXXXXX" dir="ltr"/><button className="primary-button" onClick={lookupTracking} disabled={trackingLoading}>{trackingLoading ? "در حال جستجو…" : "پیگیری"}</button></div>
             {trackingResult && <div className="tracking-result"><div className="tracking-result-head"><b>{trackingResult.visit?.child_name || trackingResult.customer.name}</b><span>{trackingResult.invoice.status === "paid" ? "پرداخت‌شده" : `مانده ${money(trackingResult.invoice.remaining)}`}</span></div><p>سرپرست: {trackingResult.customer.name} · <bdi dir="ltr">{trackingResult.customer.phone || "—"}</bdi>{trackingResult.customer.email ? ` · ${trackingResult.customer.email}` : ""}</p>{trackingResult.customer.notes && <p>یادداشت پرونده سرپرست: {trackingResult.customer.notes}</p>}<div className="tracking-result-grid">{trackingResult.visit?.child_notes && <span>یادداشت پرونده کودک <b>{trackingResult.visit.child_notes}</b></span>}<span>شماره فاکتور <b>{trackingResult.invoice.invoice_number}</b></span><span>کل مبلغ <b>{money(trackingResult.invoice.total)}</b></span><span>پرداخت‌شده <b>{money(trackingResult.invoice.paid_amount)}</b></span><span>کد فاکتور <bdi dir="ltr">{trackingResult.invoice.tracking_code}</bdi></span></div>
               <div className="tracking-invoice-lines"><b>ریز اقلام فاکتور</b>{trackingResult.invoice.items.map((line, index) => <div key={`${line.description}-${index}`}><span>{line.description} × {line.quantity}</span><b>{money(line.line_total)}</b></div>)}</div>
               {trackingResult.visit && <div className="order-history-block"><b>سفارش‌های بوفه</b>{trackingResult.visit.orders?.length ? trackingResult.visit.orders.map(order => <div className="order-history-row" key={order.id}><span>{order.items.map(line => `${line.name} × ${line.quantity}`).join("، ")}</span><b>{money(order.total)}</b></div>) : <small>سفارشی ثبت نشده است.</small>}</div>}
@@ -498,7 +507,7 @@ export default function StaffDashboard() {
 
     {cafeVisit && <div className="modal-backdrop" onClick={() => setCafeVisit(null)}><section className="modal-card cafe-modal" onClick={e => e.stopPropagation()}><div className="modal-header"><div><p className="eyebrow">سفارش بوفه</p><h3>افزودن خوراکی برای {cafeVisit.child_name}</h3></div><button className="icon-button" onClick={() => setCafeVisit(null)}><X/></button></div><div className="cafe-products">{products.filter(p => p.is_available).map(product => <div className="cafe-product" key={product.id}><div className="product-symbol"><Coffee size={20}/></div><div className="product-description"><b>{product.name}</b><small>{money(product.price)} · موجودی {new Intl.NumberFormat("fa-IR").format(product.stock_quantity)}</small></div><div className="quantity-stepper"><button onClick={() => addQuantity(product.id, -1)} disabled={!quantities[product.id]} aria-label="کم کردن"><Minus size={15}/></button><b>{new Intl.NumberFormat("fa-IR").format(quantities[product.id] || 0)}</b><button onClick={() => addQuantity(product.id, 1)} disabled={(quantities[product.id] || 0) >= product.stock_quantity} aria-label="زیاد کردن"><Plus size={15}/></button></div></div>)}</div><div className="modal-total"><span>جمع سفارش</span><b>{money(cafeSubtotal)}</b></div><button className="primary-button full-button" onClick={submitCafeOrder} disabled={savingOrder || cafeSubtotal <= 0}>{savingOrder ? "در حال ثبت…" : "افزودن به حساب کودک"}<ArrowLeft size={18}/></button>{error && <p className="inline-error">{error}</p>}</section></div>}
 
-    {invoice && <div className="modal-backdrop" onClick={() => setInvoice(null)}><section className="modal-card invoice-modal" onClick={e => e.stopPropagation()}><div className="invoice-success"><span><CheckCircle2 size={28}/></span><p className="eyebrow">پایان مراجعه</p><h3>فاکتور صادر شد</h3><small>{invoice.invoice_number}</small></div><div className="tracking-code-box"><small>کد پیگیری مشتری</small><bdi dir="ltr">{invoice.tracking_code || "در حال تولید"}</bdi><button className="outline-button" onClick={() => invoice.tracking_code && navigator.clipboard?.writeText(invoice.tracking_code)}>کپی کد</button></div><div className="invoice-lines">{invoice.items.map((line, i) => <div key={`${line.description}-${i}`}><span>{line.description}<small>{new Intl.NumberFormat("fa-IR").format(line.quantity)} × {money(line.unit_price)}</small></span><b>{money(line.line_total)}</b></div>)}</div><div className="invoice-total-line cashier-due"><span>مبلغی که والد باید بپردازد</span><b>{money(invoice.remaining)}</b></div><div className="invoice-rating"><b>رضایت کودک از تجربه بازی</b><SatisfactionStars value={invoice.satisfaction_rating || 0} onChange={rating => saveSatisfaction(invoice.id, rating)}/><small>از خود کودک بپرس از ۱ تا ۵ ستاره به تجربه بازی بدهد.</small></div>{invoice.remaining > 0 ? <><div className="payment-methods"><button className={payMethod === "card" ? "selected" : ""} onClick={() => setPayMethod("card")}><CreditCard size={17}/>کارت‌خوان</button><button className={payMethod === "cash" ? "selected" : ""} onClick={() => setPayMethod("cash")}><Wallet size={17}/>نقدی</button></div><button className="primary-button full-button" onClick={payInvoice} disabled={paying}>{paying ? "در حال ثبت پرداخت…" : "ثبت پرداخت کامل"}<Check size={18}/></button></> : <div className="paid-message"><CheckCircle2 size={18}/>این فاکتور تسویه شده است.</div>}{latestPaymentReceipt?.paymentCode && <div className="tracking-code-box"><small>کد پیگیری پرداخت</small><bdi dir="ltr">{latestPaymentReceipt.paymentCode}</bdi></div>}<button className="close-modal-button" onClick={() => setInvoice(null)}>بستن</button></section></div>}
+    {invoice && <div className="modal-backdrop"><section className="modal-card invoice-modal" onClick={e => e.stopPropagation()}><div className="invoice-success"><span><CheckCircle2 size={28}/></span><p className="eyebrow">پایان مراجعه</p><h3>فاکتور صادر شد</h3><small>{invoice.invoice_number}</small></div><div className="tracking-code-box"><small>کد پیگیری مشتری</small><bdi dir="ltr">{invoice.tracking_code || "در حال تولید"}</bdi><button className="outline-button" onClick={() => invoice.tracking_code && navigator.clipboard?.writeText(invoice.tracking_code)}>کپی کد</button></div><div className="invoice-lines">{invoice.items.map((line, i) => <div key={`${line.description}-${i}`}><span>{line.description}<small>{new Intl.NumberFormat("fa-IR").format(line.quantity)} × {money(line.unit_price)}</small></span><b>{money(line.line_total)}</b></div>)}</div><div className="invoice-total-line cashier-due"><span>مبلغی که والد باید بپردازد</span><b>{money(invoice.remaining)}</b></div><div className="invoice-rating"><b>رضایت کودک از تجربه بازی</b><SatisfactionStars value={invoice.satisfaction_rating || 0} onChange={rating => saveSatisfaction(invoice.id, rating)}/><small>از خود کودک بپرس از ۱ تا ۵ ستاره به تجربه بازی بدهد.</small></div>{invoice.remaining > 0 ? <><div className="payment-methods"><button className={payMethod === "card" ? "selected" : ""} onClick={() => setPayMethod("card")}><CreditCard size={17}/>کارت‌خوان</button><button className={payMethod === "cash" ? "selected" : ""} onClick={() => setPayMethod("cash")}><Wallet size={17}/>نقدی</button></div><button className="primary-button full-button" onClick={payInvoice} disabled={paying}>{paying ? "در حال ثبت پرداخت…" : "ثبت پرداخت کامل"}<Check size={18}/></button></> : <div className="paid-message"><CheckCircle2 size={18}/>این فاکتور تسویه شده است.</div>}{latestPaymentReceipt?.paymentCode && <div className="tracking-code-box"><small>کد پیگیری پرداخت</small><bdi dir="ltr">{latestPaymentReceipt.paymentCode}</bdi></div>}<button className="close-modal-button" onClick={() => setInvoice(null)}>بستن</button></section></div>}
 
     {toast && <div className="toast-message"><CheckCircle2 size={18}/>{toast}</div>}
   </div>;

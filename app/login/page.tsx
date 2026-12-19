@@ -21,7 +21,11 @@ export default function StaffLoginPage() {
         body: JSON.stringify({ tenant_slug: tenant, email, password }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.detail || "اطلاعات ورود صحیح نیست.");
+      if (!response.ok) {
+        const detail = data?.detail;
+        const message = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((item: { msg?: string }) => item.msg).filter(Boolean).join("، ") : "اطلاعات ورود صحیح نیست.";
+        throw new Error(message || "اطلاعات ورود صحیح نیست.");
+      }
       localStorage.setItem("playcenter_admin_token", data.access_token);
       router.replace("/");
     } catch (e) {

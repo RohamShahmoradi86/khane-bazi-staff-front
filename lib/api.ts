@@ -1,5 +1,9 @@
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
 
+export function toLatinDigits(value: string) {
+  return value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+}
+
 export function apiUrl(path: string) {
   return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
 }
@@ -43,6 +47,7 @@ export async function staffRequest<T = any>(path: string, init: RequestInit = {}
   if (!response.ok) {
     if (response.status === 401 && typeof window !== "undefined") {
       localStorage.removeItem("playcenter_admin_token");
+      if (!window.location.pathname.startsWith("/login")) window.location.replace("/login");
     }
     throw new Error(responseErrorMessage(body?.detail) || `درخواست با خطای ${response.status} مواجه شد.`);
   }

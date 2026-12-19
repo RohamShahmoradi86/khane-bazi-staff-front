@@ -158,9 +158,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border: 1px solid #edf0f6;
 }
 .visit-card-mid span { color: #77849a; }
-.visit-card-mid b { color: #344159; }
+.visit-card-mid b { color: #344159; font-size: 16px; font-variant-numeric: tabular-nums; }
 .visit-estimate { border-right-color: #dfe8eb; }
-.visit-estimate b { color: #594bc9; }
+.visit-estimate b { color: #594bc9; font-size: 20px; }
 .active-badge { background: #eaf9f3; color: #16856d; }
 
 .primary-button, .checkout-button {
@@ -232,6 +232,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .empty-icon { color: #7164dc; background: #eeecff; }
 
 .modal-card { border: 1px solid #e6ebf2; box-shadow: 0 25px 80px rgba(30, 43, 75, .22); }
+.invoice-modal { width: min(100%, 560px); }
+.cashier-due {
+  margin-top: 4px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f4f1ff, #e8f8f2);
+  border: 1px solid #ddd8f6;
+}
+.cashier-due span { font-size: 13px; font-weight: 800; color: #526078; }
+.cashier-due b { font-size: 32px; line-height: 1.3; letter-spacing: -0.4px; }
 .product-symbol { background: #e6f8f0; color: #16987f; }
 .quantity-stepper button { border-color: #e2e7ef; }
 .payment-methods button.selected { border-color: #aca2ef; background: #f3f1ff; color: #5c4fce; }
@@ -370,3 +380,42 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .tracking-invoice-lines > b { display:block; margin-bottom:8px; font-size:12px; }
 .tracking-invoice-lines > div { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px dashed #e8ebf1; color:var(--muted); font-size:12px; }
 .tracking-invoice-lines > div b { color:var(--ink); white-space:nowrap; }
+
+/* Cashier warmth: coral actions, teal money, cream floor, larger targets */
+:root {
+  --ink: #1e2a24;
+  --muted: #5c6b62;
+  --purple: #d4533e;
+  --purple-dark: #b53b28;
+  --purple-soft: #ffe8df;
+  --mint: #0f8f72;
+  --mint-soft: #e5f7f0;
+  --orange: #c8890d;
+  --orange-soft: #fff4d6;
+  --line: #eadfce;
+  --paper: #fff6ea;
+  --shadow: 0 10px 28px rgba(90, 48, 24, .08);
+}
+body { font-size: 16px; background: var(--paper); }
+.staff-sidebar { background: #fffdf9; }
+.brand-icon { background: linear-gradient(145deg, #e07a3a, #0f8f72); }
+.side-nav button { min-height: 54px; font-size: 15px; color: #3d4a44; }
+.side-nav button.active { color: #9a3412; background: #fff1e4; box-shadow: inset -3px 0 #d4533e; }
+.welcome-row {
+  background: linear-gradient(120deg, #fff1e4 0%, #fffaf3 55%, #e7f7f1 100%);
+  border-color: #f0d7b8;
+}
+.welcome-row h2 { font-size: 28px; }
+.welcome-row p:not(.eyebrow) { font-size: 15px; color: #3d4a44; }
+.welcome-cta, .primary-button { background: #d4533e; box-shadow: none; }
+.welcome-cta:hover:not(:disabled), .primary-button:hover:not(:disabled) { background: #b53b28; }
+.checkout-button { min-height: 52px; font-size: 15px; background: #0f8f72; }
+.checkout-button:hover:not(:disabled) { background: #0b735c; }
+.outline-button, .cafe-action { min-height: 48px; font-size: 14px; }
+.visit-card-mid b { font-size: 18px; }
+.visit-elapsed b, .visit-elapsed .live-timer { font-size: 22px; color: #9a3412; }
+.stat-card.purple { background: #fff1e4; border-color: #f0c7b0; }
+.stat-card.purple .stat-icon { background: #ffd7c2; color: #9a3412; }
+.panel-title h3 { font-size: 18px; }
+.panel-title p, .section-heading p { font-size: 14px; }
+.search-line input, .field-wrap input, .field-wrap select { font-size: 16px; height: 52px; }

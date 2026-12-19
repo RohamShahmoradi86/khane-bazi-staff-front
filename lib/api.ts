@@ -1,6 +1,15 @@
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
 export const TENANT_SLUG = process.env.NEXT_PUBLIC_TENANT_SLUG || "demo-playcenter";
 
+export function toLatinDigits(value: string) {
+  return value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+}
+
+export function parseCount(value: string) {
+  const digits = toLatinDigits(value).replace(/[^\d]/g, "");
+  return digits ? Number.parseInt(digits, 10) : null;
+}
+
 export type BirthdayPackage = {
   id: number;
   slug: string;
@@ -65,7 +74,9 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     const detail = body?.detail;
     const message = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((item: { msg?: string }) => item.msg).join("، ") : "خطایی در ثبت اطلاعات رخ داد.";
-    throw new Error(message);
+    const error = new Error(message) as Error & { status?: number };
+    error.status = response.status;
+    throw error;
   }
   return body as T;
 }

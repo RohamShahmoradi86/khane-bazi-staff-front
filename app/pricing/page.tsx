@@ -191,9 +191,9 @@ export default function PricingPage() {
 <span>پذیرایی نوشیدنی و میوه فصل</span>
 </li>
 </ul>
-<button className="w-full py-space-md rounded-xl bg-surface-container text-primary font-label-lg text-label-lg hover:bg-primary-fixed active:scale-95 transition-all duration-200" type="button">
+<Link className="block w-full py-space-md rounded-xl bg-surface-container text-center text-primary font-label-lg text-label-lg hover:bg-primary-fixed active:scale-95 transition-all duration-200" href="/birthday">
             انتخاب پکیج پایه
-          </button>
+          </Link>
 </article>
 
 <article className="bg-primary-container text-on-primary-container rounded-xl p-space-lg ambient-shadow-lg flex flex-col gap-space-md relative">
@@ -219,9 +219,9 @@ export default function PricingPage() {
 <span>کیک ۲ کیلویی سفارشی و عکاسی دیجیتال</span>
 </li>
 </ul>
-<button className="w-full py-space-md rounded-xl bg-tertiary-fixed text-on-tertiary-fixed font-label-lg text-label-lg font-bold hover:bg-tertiary-fixed-dim active:scale-95 transition-all duration-200" type="button">
+<Link className="block w-full py-space-md rounded-xl bg-tertiary-fixed text-center text-on-tertiary-fixed font-label-lg text-label-lg font-bold hover:bg-tertiary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday">
             رزرو پکیج ویژه
-          </button>
+          </Link>
 </article>
 
 <article className="bg-surface-white rounded-xl p-space-lg ambient-shadow flex flex-col gap-space-md">
@@ -247,9 +247,9 @@ export default function PricingPage() {
 <span>کیک ۳ کیلویی، پذیرایی کامل، گریم کودک و نمایش عروسکی</span>
 </li>
 </ul>
-<button className="w-full py-space-md rounded-xl bg-secondary-container text-on-secondary-container font-label-lg text-label-lg font-bold hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-200" type="button">
+<Link className="block w-full py-space-md rounded-xl bg-secondary-container text-center text-on-secondary-container font-label-lg text-label-lg font-bold hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday">
             رزرو پکیج VIP
-          </button>
+          </Link>
 </article>
 </div>
 </section>

@@ -127,7 +127,7 @@ export default function BirthdayPage() {
 <li className="flex items-center gap-2"><span className="material-symbols-outlined text-[18px] text-fresh-mint">check_circle</span><span>بادکنک‌آرایی ساده</span></li>
 </ul>
 </div>
-<button className="w-full py-3 px-4 rounded-2xl bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg hover:bg-surface-container-high active:scale-95 transition-all duration-200" type="button" data-action="select-package" data-package-name="پکیج پایه" data-price="2500000">
+<button className="w-full py-3 px-4 rounded-2xl bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg hover:bg-surface-container-high active:scale-95 transition-all duration-200" type="button" data-action="select-package" data-package-slug="basic" data-package-name="پکیج پایه" data-price="2500000">
               انتخاب این پکیج
             </button>
 </div>
@@ -155,7 +155,7 @@ export default function BirthdayPage() {
 <li className="flex items-center gap-2"><span className="material-symbols-outlined text-[18px] text-fresh-mint">check_circle</span><span>پذیرایی نوشیدنی و میان‌وعده</span></li>
 </ul>
 </div>
-<button className="w-full py-3 px-4 rounded-2xl bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" type="button" data-action="select-package" data-package-name="پکیج ویژه" data-price="4200000">
+<button className="w-full py-3 px-4 rounded-2xl bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" type="button" data-action="select-package" data-package-slug="special" data-package-name="پکیج ویژه" data-price="4200000">
               انتخاب این پکیج
             </button>
 </div>
@@ -180,7 +180,7 @@ export default function BirthdayPage() {
 <li className="flex items-center gap-2"><span className="material-symbols-outlined text-[18px] text-fresh-mint">check_circle</span><span>کیک اختصاصی و پکیج هدیه</span></li>
 </ul>
 </div>
-<button className="w-full py-3 px-4 rounded-2xl bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg hover:bg-surface-container-high active:scale-95 transition-all duration-200" type="button" data-action="select-package" data-package-name="پکیج VIP" data-price="6800000">
+<button className="w-full py-3 px-4 rounded-2xl bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg hover:bg-surface-container-high active:scale-95 transition-all duration-200" type="button" data-action="select-package" data-package-slug="vip" data-package-name="پکیج VIP" data-price="6800000">
               انتخاب این پکیج
             </button>
 </div>
@@ -264,7 +264,7 @@ export default function BirthdayPage() {
 <div className="flex flex-col gap-3">
 <label className="cursor-pointer bg-surface-container-low has-[:checked]:bg-primary-fixed has-[:checked]:ring-2 has-[:checked]:ring-primary-container rounded-2xl p-4 flex items-center justify-between transition-all">
 <div className="flex items-center gap-3">
-<input className="text-primary-container focus:ring-primary-container" data-package-slug="basic" data-price="2500000" name="pkg" type="radio" value="پکیج پایه" data-action="update-package" />
+<input className="text-primary-container focus:ring-primary-container" data-package-slug="basic" data-price="2500000" data-max-children="10" name="pkg" type="radio" value="پکیج پایه" data-action="update-package" />
 <div>
 <p className="font-label-lg text-label-lg text-on-surface package-name">پکیج پایه</p>
 <p className="font-label-sm text-label-sm text-on-surface-variant package-description">تا ۱۰ کودک • ۲ ساعت</p>
@@ -274,7 +274,7 @@ export default function BirthdayPage() {
 </label>
 <label className="cursor-pointer bg-surface-container-low has-[:checked]:bg-primary-fixed has-[:checked]:ring-2 has-[:checked]:ring-primary-container rounded-2xl p-4 flex items-center justify-between transition-all">
 <div className="flex items-center gap-3">
-<input defaultChecked={true} className="text-primary-container focus:ring-primary-container" data-package-slug="special" data-price="4200000" name="pkg" type="radio" value="پکیج ویژه" data-action="update-package" />
+<input defaultChecked={true} className="text-primary-container focus:ring-primary-container" data-package-slug="special" data-price="4200000" data-max-children="20" name="pkg" type="radio" value="پکیج ویژه" data-action="update-package" />
 <div>
 <p className="font-label-lg text-label-lg text-on-surface package-name">پکیج ویژه</p>
 <p className="font-label-sm text-label-sm text-on-surface-variant package-description">تا ۲۰ کودک • ۳ ساعت</p>
@@ -284,7 +284,7 @@ export default function BirthdayPage() {
 </label>
 <label className="cursor-pointer bg-surface-container-low has-[:checked]:bg-primary-fixed has-[:checked]:ring-2 has-[:checked]:ring-primary-container rounded-2xl p-4 flex items-center justify-between transition-all">
 <div className="flex items-center gap-3">
-<input className="text-primary-container focus:ring-primary-container" data-package-slug="vip" data-price="6800000" name="pkg" type="radio" value="پکیج VIP" data-action="update-package" />
+<input className="text-primary-container focus:ring-primary-container" data-package-slug="vip" data-price="6800000" data-max-children="30" name="pkg" type="radio" value="پکیج VIP" data-action="update-package" />
 <div>
 <p className="font-label-lg text-label-lg text-on-surface package-name">پکیج VIP</p>
 <p className="font-label-sm text-label-sm text-on-surface-variant package-description">تا ۳۰ کودک • ۴ ساعت</p>
@@ -400,7 +400,7 @@ export default function BirthdayPage() {
 </div>
 <div>
 <label className="block font-label-sm text-label-sm text-on-surface-variant mb-1">توضیحات</label>
-<textarea className="w-full rounded-2xl border-outline-variant/40 bg-surface-white font-body-md text-body-md focus:border-primary-container focus:ring-primary-container" id="input-notes" placeholder="اگر تم خاص یا نکته‌ای هست بنویسید..." rows="2"></textarea>
+<textarea className="w-full rounded-2xl border-outline-variant/40 bg-surface-white font-body-md text-body-md focus:border-primary-container focus:ring-primary-container" id="input-notes" placeholder="اگر تم خاص یا نکته‌ای هست بنویسید..." rows={2}></textarea>
 </div>
 </div>
 <div className="flex gap-2">

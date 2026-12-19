@@ -108,10 +108,10 @@ export default function ContactPage() {
 <div className="relative h-48 w-full">
 <img className="w-full h-full object-cover" data-alt="A clean, modern illustrated street map of a family-friendly neighborhood in Tehran, Iran, featuring soft warm cream roads, pastel mint parks, and a cheerful purple location pin marking PlayCenter indoor playground. The lighting is bright and airy, matching a light-mode UI aesthetic with gentle rounded visual elements." data-location="Tehran, Iran" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzg8RXTQpP66SAZsY6-DjnRnrFKSI7A2D79DVqAUF0ANUED--7QtPCGnjpvyHK7u_XXjx6cLNoRW2pAkwF9D-DJO_A0JTWubiRmlaZEtcCHt5kJUYlEvrVGQdHS_ff-06uSAqyo93Q492pgbWU1ZryuHlOxg9pT_4kw7psZT5Fpg2KNb67J4Nu6u9TeEmlQpJSeZ-dvioOGAFUasaZDZ825rkDpX8DsPfz8UrCs-nV" />
 <div className="absolute inset-0 bg-gradient-to-t from-on-surface/40 via-transparent to-transparent"></div>
-<button className="absolute bottom-space-md right-space-md bg-surface-white text-primary font-label-lg text-label-lg px-space-md py-space-sm rounded-full ambient-shadow flex items-center gap-space-xs active:scale-95 transition-all duration-200" type="button">
+<a className="absolute bottom-space-md right-space-md bg-surface-white text-primary font-label-lg text-label-lg px-space-md py-space-sm rounded-full ambient-shadow flex items-center gap-space-xs active:scale-95 transition-all duration-200" href="https://maps.google.com/?q=%D8%AA%D9%87%D8%B1%D8%A7%D9%86%D8%8C+%D8%B4%D9%87%D8%B1%DA%A9+%D8%BA%D8%B1%D8%A8%D8%8C+%D8%A8%D9%84%D9%88%D8%A7%D8%B1+%D8%AF%D8%A7%D8%AF%D9%85%D8%A7%D9%86%D8%8C+%D8%AE%DB%8C%D8%A7%D8%A8%D8%A7%D9%86+%D9%81%D9%84%D8%A7%D9%85%DA%A9+%D8%B4%D9%85%D8%A7%D9%84%DB%8C%D8%8C+%D9%BE%D9%84%D8%A7%DA%A9+%DB%B2%DB%B4" target="_blank" rel="noreferrer">
 <span className="material-symbols-outlined" data-icon="directions" style={{fontSize: "18px"}}>directions</span>
 <span>مسیریابی روی نقشه</span>
-</button>
+</a>
 </div>
 </section>
 <section className="bg-surface-white rounded-xl p-space-lg ambient-shadow flex flex-col gap-space-md">
@@ -139,7 +139,7 @@ export default function ContactPage() {
 </div>
 <div className="flex flex-col gap-space-xs">
 <label className="font-label-lg text-label-lg text-on-surface" htmlFor="message">پیام</label>
-<textarea className="w-full bg-warm-cream border border-outline-variant/60 rounded-xl px-space-md py-space-sm font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-primary resize-none" id="message" placeholder="پیام خود را اینجا بنویسید..." required={true} rows="4"></textarea>
+<textarea className="w-full bg-warm-cream border border-outline-variant/60 rounded-xl px-space-md py-space-sm font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-primary resize-none" id="message" placeholder="پیام خود را اینجا بنویسید..." required={true} rows={4}></textarea>
 </div>
 <button className="w-full bg-primary-container text-on-primary-container font-label-lg text-label-lg py-space-md rounded-xl hover:bg-primary active:scale-95 transition-all duration-200 flex items-center justify-center gap-space-sm" type="submit">
 <span>ارسال پیام</span>

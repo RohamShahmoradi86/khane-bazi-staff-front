@@ -18,7 +18,11 @@ export default function AdminLoginPage() {
     try {
       const response = await fetch(`${API_BASE_URL}/admin/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_slug: tenant, email, password }) });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.detail || "ورود انجام نشد.");
+      if (!response.ok) {
+        const detail = data?.detail;
+        const message = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((item: { msg?: string }) => item.msg).filter(Boolean).join("، ") : "ورود انجام نشد.";
+        throw new Error(message || "ورود انجام نشد.");
+      }
       localStorage.setItem("playcenter_admin_token", data.access_token);
       router.replace("/admin");
     } catch (e) { setError(e instanceof Error ? e.message : "ارتباط با سرور برقرار نشد."); }

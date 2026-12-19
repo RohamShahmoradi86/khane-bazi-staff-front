@@ -22,7 +22,15 @@ export default function ProfilePage() {
     if (!token) { router.replace("/login"); return; }
     Promise.all([getCustomerMe(token), getCustomerBookings(token)])
       .then(([me, items]) => { setProfile(me); setBookings(items); })
-      .catch((err) => { setError(err instanceof Error ? err.message : "دریافت اطلاعات انجام نشد."); })
+      .catch((err) => {
+        const status = err instanceof Error ? (err as Error & { status?: number }).status : undefined;
+        if (status === 401 || status === 403) {
+          window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
+          router.replace("/login");
+          return;
+        }
+        setError(err instanceof Error ? err.message : "دریافت اطلاعات انجام نشد.");
+      })
       .finally(() => setLoading(false));
   }, [router]);
 

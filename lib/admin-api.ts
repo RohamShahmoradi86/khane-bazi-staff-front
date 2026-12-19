@@ -19,9 +19,10 @@ export async function adminRequest<T = any>(path: string, init: RequestInit = {}
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     const detail = body?.detail;
-    const message = typeof detail === "string" ? detail : "درخواست با خطا مواجه شد.";
-    if (response.status === 401 && typeof window !== "undefined") {
+    const message = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((item: { msg?: string }) => item.msg).filter(Boolean).join("، ") : "درخواست با خطا مواجه شد.";
+    if ((response.status === 401 || response.status === 403) && typeof window !== "undefined") {
       localStorage.removeItem("playcenter_admin_token");
+      if (!window.location.pathname.startsWith("/admin/login")) window.location.replace("/admin/login");
     }
     throw new Error(message);
   }

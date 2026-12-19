@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { completeCustomerProfile, requestCustomerOtp, verifyCustomerOtp, CUSTOMER_TOKEN_KEY } from "@/lib/api";
+import { completeCustomerProfile, requestCustomerOtp, verifyCustomerOtp, CUSTOMER_TOKEN_KEY, toLatinDigits } from "@/lib/api";
 
 type Step = "phone" | "code" | "profile";
 type Relation = "father" | "mother" | "neither";
@@ -73,13 +73,13 @@ export default function LoginPage() {
 
           {step === "phone" && <div className="mt-6 space-y-4">
             <label className="block text-sm font-bold">شماره موبایل</label>
-            <input className={inputClass} dir="ltr" inputMode="tel" autoComplete="tel" placeholder="09123456789" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <input className={inputClass} dir="ltr" inputMode="tel" autoComplete="tel" placeholder="09123456789" value={phone} onChange={(e) => setPhone(toLatinDigits(e.target.value).replace(/[^\d+]/g, ""))} />
             <button className={buttonClass} disabled={busy || !phone.trim()} onClick={sendCode}>{busy ? "در حال بررسی..." : "دریافت کد تأیید"}</button>
           </div>}
 
           {step === "code" && <div className="mt-6 space-y-4">
             <label className="block text-sm font-bold">کد تأیید</label>
-            <input className={`${inputClass} text-center text-2xl tracking-[0.4em]`} dir="ltr" inputMode="numeric" maxLength={5} placeholder="•••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 5))} />
+            <input className={`${inputClass} text-center text-2xl tracking-[0.4em]`} dir="ltr" inputMode="numeric" maxLength={5} placeholder="•••••" value={code} onChange={(e) => setCode(toLatinDigits(e.target.value).replace(/\D/g, "").slice(0, 5))} />
             {demoCode && <p className="rounded-xl bg-[#fff6dd] px-3 py-2 text-sm text-[#8b6515]">کد آزمایشی این نسخه: <strong dir="ltr">{demoCode}</strong></p>}
             <button className={buttonClass} disabled={busy || code.length !== 5} onClick={confirmCode}>{busy ? "در حال تأیید..." : "تأیید و ادامه"}</button>
             <button className="w-full text-sm font-bold text-[#6d5bd0]" onClick={() => { setStep("phone"); setCode(""); }}>ویرایش شماره موبایل</button>

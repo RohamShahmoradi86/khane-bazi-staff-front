@@ -1,9 +1,14 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { BirthdayPackage, createBookingRequest, getBirthdayPackages, getUnavailableTimeSlots } from "@/lib/api";
+import { BirthdayPackage, createBookingRequest, getBirthdayPackages, getUnavailableTimeSlots, toLatinDigits } from "@/lib/api";
 
 const slots = ["10:00-11:30", "12:00-13:30", "14:00-15:30", "16:00-17:30", "18:00-19:30"];
+
+function localDateISO() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
 
 export default function SessionBooking({
   packageSlug,
@@ -39,7 +44,11 @@ export default function SessionBooking({
   useEffect(() => {
     if (!date) { setBlocked([]); return; }
     getUnavailableTimeSlots(date)
-      .then((result) => setBlocked(result.unavailable_time_slots || []))
+      .then((result) => {
+        const nextBlocked = result.unavailable_time_slots || [];
+        setBlocked(nextBlocked);
+        setSlot((current) => nextBlocked.includes(current) ? (slots.find((item) => !nextBlocked.includes(item)) || current) : current);
+      })
       .catch(() => setBlocked([]));
   }, [date]);
 
@@ -48,6 +57,7 @@ export default function SessionBooking({
     setError("");
     setReference("");
     if (!pack) { setError("این سانس هنوز در سیستم مجموعه فعال نشده است."); return; }
+    if (blocked.includes(slot)) { setError("این سانس پر شده است. سانس دیگری انتخاب کن."); return; }
     setSaving(true);
     try {
       const result = await createBookingRequest({
@@ -56,7 +66,7 @@ export default function SessionBooking({
         time_slot: slot,
         selected_addons: [],
         parent_name: parentName,
-        phone,
+        phone: toLatinDigits(phone),
         child_name: childName || null,
         guest_count: 1,
       });
@@ -81,7 +91,7 @@ export default function SessionBooking({
       {missing && <p className="mt-4 rounded-2xl bg-[#fff0f2] px-4 py-3 text-body-md text-[#9c2720]">این مورد در فهرست فعال مجموعه پیدا نشد. بعد از به‌روزرسانی بک‌اند دوباره امتحان کن.</p>}
       <form className="mt-6 grid gap-4 md:grid-cols-2" onSubmit={submit}>
         <label className="grid gap-2 text-label-lg font-label-lg text-[#1b2430]">تاریخ
-          <input className="rounded-2xl border border-[#eadfce] bg-[#fffaf5] px-4 py-3" min={new Date().toISOString().slice(0, 10)} onChange={(event) => setDate(event.target.value)} required type="date" value={date} />
+          <input className="rounded-2xl border border-[#eadfce] bg-[#fffaf5] px-4 py-3" min={localDateISO()} onChange={(event) => setDate(event.target.value)} required type="date" value={date} />
         </label>
         <label className="grid gap-2 text-label-lg font-label-lg text-[#1b2430]">سانس
           <select className="rounded-2xl border border-[#eadfce] bg-[#fffaf5] px-4 py-3" onChange={(event) => setSlot(event.target.value)} value={slot}>
@@ -92,7 +102,7 @@ export default function SessionBooking({
           <input className="rounded-2xl border border-[#eadfce] bg-[#fffaf5] px-4 py-3" onChange={(event) => setParentName(event.target.value)} required value={parentName} />
         </label>
         <label className="grid gap-2 text-label-lg font-label-lg text-[#1b2430]">موبایل
-          <input className="rounded-2xl border border-[#eadfce] bg-[#fffaf5] px-4 py-3" dir="ltr" inputMode="tel" onChange={(event) => setPhone(event.target.value)} placeholder="09123456789" required value={phone} />
+          <input className="rounded-2xl border border-[#eadfce] bg-[#fffaf5] px-4 py-3" dir="ltr" inputMode="tel" onChange={(event) => setPhone(toLatinDigits(event.target.value))} placeholder="09123456789" required value={phone} />
         </label>
         <label className="grid gap-2 text-label-lg font-label-lg text-[#1b2430] md:col-span-2">نام کودک
           <input className="rounded-2xl border border-[#eadfce] bg-[#fffaf5] px-4 py-3" onChange={(event) => setChildName(event.target.value)} value={childName} />

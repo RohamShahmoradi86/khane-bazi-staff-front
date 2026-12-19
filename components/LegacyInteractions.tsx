@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import {
   createBookingRequest,
   createContactMessage,
+  parseCount,
+  toLatinDigits,
   getBirthdayPackages,
   getBookingAddons,
   getPublicServices,
@@ -171,10 +173,12 @@ export default function LegacyInteractions({ page }: Props) {
           const labels = card.querySelectorAll<HTMLElement>("div.flex.items-center.justify-between span");
           if (labels[0]) labels[0].textContent = item.name;
           if (labels[1]) labels[1].textContent = `تا ${toFa(item.max_children)} کودک`;
+          const capacity = Array.from(card.querySelectorAll<HTMLElement>("span")).find((node) => (node.textContent || "").includes("کودک"));
+          if (capacity) capacity.textContent = `تا ${toFa(item.max_children)} کودک`;
           const price = card.querySelector<HTMLElement>(".font-display-lg-mobile");
           if (price) price.textContent = toFa(item.price);
-          const button = card.querySelector<HTMLButtonElement>("button");
-          if (button) button.textContent = `رزرو ${item.name}`;
+          const action = card.querySelector<HTMLElement>("a, button");
+          if (action) action.textContent = `رزرو ${item.name}`;
         });
         const addonCards = Array.from(document.querySelectorAll<HTMLElement>("#addons > div.grid > div"));
         addonCards.forEach((card, index) => {
@@ -199,7 +203,7 @@ export default function LegacyInteractions({ page }: Props) {
         event.preventDefault();
         if (!form) return;
         const fullName = (document.getElementById("full-name") as HTMLInputElement | null)?.value.trim() || "";
-        const phone = (document.getElementById("phone") as HTMLInputElement | null)?.value.trim() || "";
+        const phone = toLatinDigits((document.getElementById("phone") as HTMLInputElement | null)?.value.trim() || "");
         const subject = (document.getElementById("subject") as HTMLSelectElement | null)?.value || "general";
         const message = (document.getElementById("message") as HTMLTextAreaElement | null)?.value.trim() || "";
         if (error) { error.textContent = ""; error.classList.add("hidden"); }
@@ -228,6 +232,7 @@ export default function LegacyInteractions({ page }: Props) {
         pkgName: string;
         pkgSlug: string;
         pkgPrice: number;
+        maxChildren: number;
         date: string;
         time: string;
         addons: string[];
@@ -237,6 +242,7 @@ export default function LegacyInteractions({ page }: Props) {
         pkgName: "پکیج ویژه",
         pkgSlug: "special",
         pkgPrice: 4_200_000,
+        maxChildren: 20,
         date: "",
         time: "۱۴:۰۰ تا ۱۷:۰۰",
         addons: [],
@@ -312,10 +318,12 @@ export default function LegacyInteractions({ page }: Props) {
             if (name) name.textContent = pkg.name;
             if (description) description.textContent = pkg.description || `${pkg.max_children} کودک • ${Math.round(pkg.duration_minutes / 60)} ساعت`;
             if (price) price.textContent = `${toFa(pkg.price)} تومان`;
+            input.dataset.maxChildren = String(pkg.max_children);
             if (input.checked) {
               state.pkgName = pkg.name;
               state.pkgSlug = pkg.slug;
               state.pkgPrice = pkg.price;
+              state.maxChildren = pkg.max_children;
             }
           });
           const addonInputs = Array.from(document.querySelectorAll<HTMLInputElement>(".addon-check"));
@@ -360,6 +368,7 @@ export default function LegacyInteractions({ page }: Props) {
         state.pkgName = input.value;
         state.pkgSlug = input.dataset.packageSlug || "";
         state.pkgPrice = Number.parseInt(input.dataset.price || "0", 10);
+        state.maxChildren = Number.parseInt(input.dataset.maxChildren || "0", 10) || state.maxChildren;
         document.querySelectorAll<HTMLInputElement>('input[name="pkg"]').forEach((item) => { item.checked = item === input; });
         calculate();
         clearBookingError();
@@ -370,6 +379,7 @@ export default function LegacyInteractions({ page }: Props) {
         state.pkgName = input.value;
         state.pkgSlug = input.dataset.packageSlug || "";
         state.pkgPrice = Number.parseInt(input.dataset.price || "0", 10);
+        state.maxChildren = Number.parseInt(input.dataset.maxChildren || "0", 10) || state.maxChildren;
         calculate();
       };
       const selectTime = (button: HTMLElement, value: string) => {
@@ -383,7 +393,7 @@ export default function LegacyInteractions({ page }: Props) {
       const submit = async () => {
         clearBookingError();
         const name = (document.getElementById("input-parent") as HTMLInputElement | null)?.value.trim() || "";
-        const phone = (document.getElementById("input-phone") as HTMLInputElement | null)?.value.trim() || "";
+        const phone = toLatinDigits((document.getElementById("input-phone") as HTMLInputElement | null)?.value.trim() || "");
         const child = (document.getElementById("input-child") as HTMLInputElement | null)?.value.trim() || "";
         const age = (document.getElementById("input-age") as HTMLInputElement | null)?.value.trim() || "";
         const guestsText = (document.getElementById("input-guests") as HTMLInputElement | null)?.value || "";
@@ -394,6 +404,12 @@ export default function LegacyInteractions({ page }: Props) {
         if (!state.date) { showBookingError("لطفاً تاریخ جشن را انتخاب کن."); goToStep(2); return; }
         if (!state.time) { showBookingError("لطفاً سانس زمانی را انتخاب کن."); goToStep(2); return; }
         if (!name || !phone) { showBookingError("نام والد و شماره موبایل را وارد کن."); goToStep(4); return; }
+        const guestCount = guestsText ? parseCount(guestsText) : null;
+        if (guestCount !== null && state.maxChildren && guestCount > state.maxChildren) {
+          showBookingError(`تعداد مهمان این پکیج حداکثر ${toFa(state.maxChildren)} کودک است.`);
+          goToStep(4);
+          return;
+        }
 
         const button = document.querySelector<HTMLButtonElement>('[data-action="submit-reservation"]');
         if (button) { button.disabled = true; button.dataset.originalText = button.innerText; button.innerText = "در حال ثبت درخواست..."; }
@@ -407,7 +423,7 @@ export default function LegacyInteractions({ page }: Props) {
             phone,
             child_name: child || null,
             child_age: age || null,
-            guest_count: guestsText ? Number.parseInt(guestsText, 10) : null,
+            guest_count: guestCount,
             notes: notes || null,
           });
           document.querySelectorAll<HTMLElement>(".step-panel").forEach((panel) => { panel.classList.add("hidden"); panel.classList.remove("flex"); });
@@ -455,7 +471,9 @@ export default function LegacyInteractions({ page }: Props) {
         if (!target) return;
         const action = target.dataset.action;
         if (action === "select-package") {
-          const input = target.querySelector<HTMLInputElement>('input[name="pkg"]');
+          const slug = target.dataset.packageSlug;
+          const input = target.querySelector<HTMLInputElement>('input[name="pkg"]')
+            || (slug ? document.querySelector<HTMLInputElement>(`input[name="pkg"][data-package-slug="${slug}"]`) : null);
           if (input) selectPackage(input);
         }
         if (action === "go-step") { clearBookingError(); goToStep(Number(target.dataset.step || 1)); }

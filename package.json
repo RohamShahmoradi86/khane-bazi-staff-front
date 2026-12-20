@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@vladmandic/face-api": "^1.7.15",
     "lucide-react": "^0.468.0",
     "next": "15.5.9",
     "react": "19.1.1",

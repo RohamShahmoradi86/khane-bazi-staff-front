@@ -9,9 +9,10 @@ import {
   UserRound, Users, Wallet, X, ImagePlus, RefreshCw, AlertCircle,
 } from "lucide-react";
 import { apiUrl, getToken, staffPhotoUrl, staffRequest, toLatinDigits } from "@/lib/api";
+import HallCameraPanel from "@/components/HallCameraPanel";
 
-type Tab = "home" | "checkin" | "history" | "settings";
-type Child = { id: number; name: string; customer_id: number; parent_name: string; parent_phone: string; photo_url?: string | null; notes?: string | null };
+type Tab = "home" | "checkin" | "cameras" | "history" | "settings";
+type Child = { id: number; name: string; customer_id: number; parent_name: string; parent_phone: string; photo_url?: string | null; notes?: string | null; share_moments_consent?: boolean };
 type CafeOrderLine = { name: string; quantity: number; unit_price: number; line_total: number };
 type CafeOrder = { id: number; created_at: string; total: number; note?: string | null; items: CafeOrderLine[] };
 type Payment = { id: number; amount: number; method: string; tracking_code?: string | null; created_at: string; note?: string | null };
@@ -25,7 +26,7 @@ type Visit = {
   id: number; child_id: number | null; child_name: string; photo_url?: string | null; customer_id: number;
   parent_name: string; parent_phone: string; parent_email?: string | null; parent_notes?: string | null;
   parent_relationship?: string | null; child_notes?: string | null; child_created_at?: string | null;
-  checked_in_at: string; checked_out_at?: string | null; status: string;
+  checked_in_at: string; checked_out_at?: string | null; status: string; share_moments_consent?: boolean;
   elapsed_minutes: number; hourly_rate: number; rounding_minutes: number; grace_minutes: number;
   billed_minutes: number; play_fee: number; cafe_total: number; estimated_total: number; notes?: string | null;
   invoice?: Invoice | null; orders?: CafeOrder[]; payments?: Payment[];
@@ -92,6 +93,7 @@ export default function StaffDashboard() {
   const [notes, setNotes] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoConsent, setPhotoConsent] = useState(false);
+  const [shareMomentsConsent, setShareMomentsConsent] = useState(false);
   const [savingChild, setSavingChild] = useState(false);
   const [pricing, setPricing] = useState<Pricing>({ hourly_rate: 0, rounding_minutes: 15, grace_minutes: 0 });
   const [savingPricing, setSavingPricing] = useState(false);
@@ -189,7 +191,7 @@ export default function StaffDashboard() {
 
   const resetChildForm = () => {
     setSelectedChild(null); setQuery(""); setSearchResults([]); setParentName(""); setParentPhone("");
-    setChildName(""); setNotes(""); setPhoto(null); setPhotoConsent(false);
+    setChildName(""); setNotes(""); setPhoto(null); setPhotoConsent(false); setShareMomentsConsent(false);
   };
 
   const startVisit = async (child: Child) => {
@@ -201,7 +203,7 @@ export default function StaffDashboard() {
     try {
       await staffRequest("/admin/staff/visits/check-in", {
         method: "POST",
-        body: JSON.stringify({ child_id: child.id, notes: notes || null }),
+        body: JSON.stringify({ child_id: child.id, notes: notes || null, share_moments_consent: shareMomentsConsent || !!child.share_moments_consent }),
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : "شروع تایمر انجام نشد.");
@@ -234,6 +236,7 @@ export default function StaffDashboard() {
       form.set("parent_phone", toLatinDigits(parentPhone).trim());
       form.set("child_name", childName.trim());
       form.set("photo_consent", photo ? String(photoConsent) : "false");
+      form.set("share_moments_consent", String(shareMomentsConsent));
       if (notes.trim()) form.set("notes", notes.trim());
       if (photo) form.set("photo", photo);
 
@@ -412,6 +415,7 @@ export default function StaffDashboard() {
   const nav = [
     { id: "home" as Tab, label: "صندوق", icon: Home },
     { id: "checkin" as Tab, label: "پذیرش کودک", icon: Baby },
+    { id: "cameras" as Tab, label: "دوربین سالن", icon: Camera },
     { id: "history" as Tab, label: "سوابق", icon: History },
     { id: "settings" as Tab, label: "تعرفه‌ها", icon: Settings },
   ];
@@ -451,7 +455,7 @@ export default function StaffDashboard() {
           <section className="panel search-panel"><div className="panel-title"><div className="title-icon purple-icon"><Search/></div><div><h3>جستجوی پرونده‌های قبلی</h3><p>شماره موبایل سرپرست یا نام کودک را وارد کن.</p></div></div><div className="search-line"><input value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === "Enter") runSearch(); }} placeholder="مثلاً ۰۹۱۲... یا نام کودک"/><button className="primary-button" onClick={runSearch} disabled={searching}><Search size={17}/>{searching ? "در حال جستجو…" : "جستجو"}</button></div>
             {searchResults.length > 0 && <div className="child-results">{searchResults.map(child => <div className={`child-result ${selectedChild?.id === child.id ? "selected" : ""}`} key={child.id}><ChildAvatar photoPath={child.photo_url} name={child.name} size="medium"/><div className="child-result-info"><b>{child.name}</b><span>{child.parent_name} · <bdi dir="ltr">{child.parent_phone}</bdi></span></div><button className="outline-button" onClick={() => { setSelectedChild(child); setNotes(""); }}>{selectedChild?.id === child.id ? <><Check size={16}/>انتخاب شد</> : "انتخاب"}</button></div>)}</div>}
             {query.trim().length >= 2 && !searching && searchResults.length === 0 && <p className="no-results">پرونده‌ای پیدا نشد. می‌توانی کودک جدید ثبت کنی.</p>}
-            {selectedChild && <div className="selected-child-box"><div className="selected-child-details"><ChildAvatar photoPath={selectedChild.photo_url} name={selectedChild.name} size="large"/><div><b>{selectedChild.name}</b><span>پرونده قبلی · {selectedChild.parent_name}</span><small dir="ltr">{selectedChild.parent_phone}</small></div></div><label className="field-wrap"><span>توضیحات این مراجعه <small>اختیاری</small></span><input value={notes} onChange={e => setNotes(e.target.value)} placeholder="مثلاً حساسیت غذایی یا نکته مهم"/></label><div className="selected-actions"><button className="outline-button" onClick={() => { setSelectedChild(null); setNotes(""); }}>تغییر انتخاب</button><button className="primary-button" onClick={() => startVisit(selectedChild)}><Clock3 size={17}/>شروع تایمر بازی</button></div></div>}
+            {selectedChild && <div className="selected-child-box"><div className="selected-child-details"><ChildAvatar photoPath={selectedChild.photo_url} name={selectedChild.name} size="large"/><div><b>{selectedChild.name}</b><span>پرونده قبلی · {selectedChild.parent_name}</span><small dir="ltr">{selectedChild.parent_phone}</small></div></div><label className="field-wrap"><span>توضیحات این مراجعه <small>اختیاری</small></span><input value={notes} onChange={e => setNotes(e.target.value)} placeholder="مثلاً حساسیت غذایی یا نکته مهم"/></label><label className="consent-row"><input type="checkbox" checked={shareMomentsConsent || !!selectedChild.share_moments_consent} onChange={e => setShareMomentsConsent(e.target.checked)} disabled={!!selectedChild.share_moments_consent}/><span>والد اجازه می‌دهد اگر کودک در سالن لبخند زد، عکس لحظه شادی در پرونده ثبت و پیام «کوچولوی شما خوشحاله» برای او ارسال شود.</span></label><div className="selected-actions"><button className="outline-button" onClick={() => { setSelectedChild(null); setNotes(""); setShareMomentsConsent(false); }}>تغییر انتخاب</button><button className="primary-button" onClick={() => startVisit(selectedChild)}><Clock3 size={17}/>شروع تایمر بازی</button></div></div>}
           </section>
           {!selectedChild && <section className="panel new-child-panel"><div className="panel-title"><div className="title-icon mint-icon"><UserRound/></div><div><h3>ساخت پرونده کودک جدید</h3><p>اطلاعات سرپرست و کودک را ثبت کن و عکس شناسایی بگیر.</p></div><span className="new-label">مشتری جدید</span></div>
             <form onSubmit={createAndStart} className="new-child-form">
@@ -466,10 +470,16 @@ export default function StaffDashboard() {
               ) : (
                 <div className="photo-optional-note"><ShieldCheck size={17}/><span>ثبت عکس اختیاری است. برای حفظ حریم خصوصی، فقط در صورت نیاز عکس بگیر؛ ذخیره عکس نیازمند رضایت سرپرست است.</span></div>
               )}
+              <label className="consent-row"><input type="checkbox" checked={shareMomentsConsent} onChange={e => setShareMomentsConsent(e.target.checked)}/><span>والد اجازه می‌دهد اگر کودک در سالن لبخند زد، عکس لحظه شادی در پرونده ثبت و پیام «کوچولوی شما خوشحاله» برای او ارسال شود.</span></label>
               {pricing.hourly_rate <= 0 && <div className="form-hint-warning"><AlertCircle size={17}/><span>برای شروع تایمر باید ابتدا تعرفه ساعتی را در بخش «تعرفه‌ها» تنظیم کنی.</span><button type="button" className="text-action" onClick={() => setTab("settings")}>تنظیم تعرفه</button></div>}
               <div className="form-footer"><p><ShieldCheck size={16}/> عکس‌های ثبت‌شده فقط از طریق پنل و با دسترسی مجاز نمایش داده می‌شوند.</p><button className="primary-button large-button" type="submit" disabled={savingChild}>{savingChild ? "در حال ثبت پرونده…" : "ثبت پرونده و شروع تایمر"}<ArrowLeft size={18}/></button></div>
             </form>
           </section>}
+        </>}
+
+        {tab === "cameras" && <>
+          <section className="welcome-row compact-welcome"><div><p className="eyebrow">پایش سالن</p><h2>لبخند بچه‌ها را ببین و برای خانواده بفرست.</h2><p>دوربین سالن کودکان پذیرش‌شده را دنبال می‌کند. با دیدن لبخند، عکس در پرونده ثبت می‌شود و خیال پدر و مادر راحت‌تر می‌شود.</p></div><div className="step-bubble"><Camera size={23}/><small>دوربین سالن</small></div></section>
+          <HallCameraPanel onToast={setToast} onError={setError}/>
         </>}
 
         {tab === "history" && <>
@@ -542,8 +552,15 @@ function HistoryCard({ item, expanded, noteValue, savingNote, onToggle, onNoteCh
   onPay: (method: string) => void; onRate: (rating: number) => void;
 }) {
   const [method, setMethod] = useState("card");
+  const [activities, setActivities] = useState<{ id: number; title: string; detail?: string | null; created_at: string }[]>([]);
   const invoice = item.invoice;
   const isUnpaid = !!invoice && invoice.remaining > 0;
+  useEffect(() => {
+    if (!expanded || !item.child_id) { setActivities([]); return; }
+    staffRequest<{ id: number; title: string; detail?: string | null; created_at: string }[]>(`/admin/staff/children/${item.child_id}/activities?limit=20`)
+      .then(setActivities)
+      .catch(() => setActivities([]));
+  }, [expanded, item.child_id]);
   return <article className={`history-card ${expanded ? "expanded" : ""}`}>
     <button className="history-row history-row-button" onClick={onToggle} aria-expanded={expanded}>
       <ChildAvatar photoPath={item.photo_url} name={item.child_name} size="small"/>
@@ -561,6 +578,7 @@ function HistoryCard({ item, expanded, noteValue, savingNote, onToggle, onNoteCh
         <div className="history-rating"><b>رضایت کودک</b><SatisfactionStars value={invoice.satisfaction_rating || 0} onChange={onRate}/></div>
         {isUnpaid && <div className="history-pay-row"><label className="field-wrap"><span>روش پرداخت</span><select value={method} onChange={e => setMethod(e.target.value)}><option value="card">کارت‌خوان</option><option value="cash">نقدی</option><option value="transfer">کارت‌به‌کارت</option><option value="other">سایر</option></select></label><button className="primary-button" onClick={() => onPay(method)}><Wallet size={16}/>ثبت پرداخت {money(invoice.remaining)}</button></div>}
       </section>}
+      <section className="history-detail-section"><b>فعالیت‌های پرونده کودک</b>{activities.length ? activities.map(activity => <div className="hall-activity-row" key={activity.id}><span>{activity.title}</span><small>{new Date(activity.created_at).toLocaleString("fa-IR")}{activity.detail ? ` · ${activity.detail}` : ""}</small></div>) : <small>برای این پرونده هنوز فعالیت دوربین یا پذیرش ثبت نشده است.</small>}</section>
       <section className="history-detail-section"><label className="internal-note-editor"><b>یادداشت داخلی این مراجعه</b><textarea value={noteValue} onChange={e => onNoteChange(e.target.value)} maxLength={2000} placeholder="نکته‌هایی که برای مراجعات بعدی یا پیگیری لازم است…"/><button className="outline-button" onClick={onSaveNote} disabled={savingNote}>{savingNote ? "در حال ذخیره…" : "ذخیره یادداشت"}</button></label></section>
     </div>}
   </article>;

@@ -132,6 +132,16 @@ export type CustomerProfile = {
   full_name: string;
   phone: string;
   relationship_type: "father" | "mother" | "neither";
+  telegram_linked?: boolean;
+};
+
+export type CustomerTelegramLink = {
+  configured: boolean;
+  linked: boolean;
+  bot_username?: string | null;
+  bot_url?: string | null;
+  expires_at?: string;
+  message?: string;
 };
 
 export type OtpRequestResponse = { message: string; demo_code?: string | null };
@@ -186,4 +196,68 @@ export function getCustomerBookings(token: string) {
 
 export function trackBooking(referenceCode: string) {
   return apiRequest<BookingTracking>(`/public/${TENANT_SLUG}/booking-requests/${encodeURIComponent(referenceCode.trim())}`);
+}
+
+export type CustomerChildActivity = {
+  id: number;
+  kind: string;
+  title: string;
+  detail?: string | null;
+  created_at: string;
+};
+
+export type CustomerChild = {
+  id: number;
+  name: string;
+  share_moments_consent: boolean;
+  activities: CustomerChildActivity[];
+};
+
+export type CustomerMoment = {
+  id: number;
+  child_id: number;
+  child_name: string;
+  photo_url: string;
+  smile_score: number;
+  message: string;
+  created_at: string;
+};
+
+export function getCustomerChildren(token: string) {
+  return apiRequest<CustomerChild[]>(`/public/${TENANT_SLUG}/customer/children`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function getCustomerMoments(token: string) {
+  return apiRequest<CustomerMoment[]>(`/public/${TENANT_SLUG}/customer/moments`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function getCustomerTelegramStatus(token: string) {
+  return apiRequest<CustomerTelegramLink>(`/public/${TENANT_SLUG}/customer/telegram`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function createCustomerTelegramLink(token: string) {
+  return apiRequest<CustomerTelegramLink>(`/public/${TENANT_SLUG}/customer/telegram/link`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function customerPhotoUrl(token: string, path?: string | null): Promise<string | null> {
+  if (!path) return null;
+  try {
+    const response = await fetch(`${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    return URL.createObjectURL(await response.blob());
+  } catch {
+    return null;
+  }
 }

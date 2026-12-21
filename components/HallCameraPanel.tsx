@@ -440,7 +440,7 @@ export default function HallCameraPanel({ onToast, onError }: { onToast: (messag
       </article>)}</div>}
       {selectedChildId && <div className="hall-activity">
         <b>فعالیت‌های پرونده کودک</b>
-        {activities.length ? activities.map(item => <div key={item.id} className="hall-activity-row"><span>{item.title}</span><small>{new Date(item.created_at).toLocaleString("fa-IR")}{item.detail ? ` · ${item.detail}` : ""}</small></div>) : <small>هنوز فعالیتی برای این پرونده ثبت نشده است.</small>}
+        {activities.length ? activities.map(item => <div key={item.id} className="hall-activity-row"><span>{item.title}</span><small>{new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(item.created_at))}{item.detail ? ` · ${item.detail}` : ""}</small></div>) : <small>هنوز فعالیتی برای این پرونده ثبت نشده است.</small>}
       </div>}
     </section>
 
@@ -475,6 +475,6 @@ function MomentCard({ moment }: { moment: Moment }) {
   }, [moment.photo_url]);
   return <article className="hall-moment-card">
     <div className="hall-moment-photo">{src ? <img src={src} alt={`لبخند ${moment.child_name}`}/> : <Smile size={22}/>}</div>
-    <div><b>{moment.child_name}</b><span>{moment.message}</span><small>{new Date(moment.created_at).toLocaleString("fa-IR")} · امتیاز لبخند {moment.smile_score.toLocaleString("fa-IR")}</small>{moment.parent_notified && <em><CheckCircle2 size={13}/>پیام والد در صف ارسال است</em>}</div>
+    <div><b>{moment.child_name}</b><span>{moment.message}</span><small>{new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(moment.created_at))} · امتیاز لبخند {moment.smile_score.toLocaleString("fa-IR")}</small>{moment.parent_notified && <em><CheckCircle2 size={13}/>پیام والد در صف ارسال است</em>}</div>
   </article>;
 }

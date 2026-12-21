@@ -1,4 +1,3 @@
-import SiteMenu from "@/components/SiteMenu";
 import SessionBooking from "@/components/SessionBooking";
 
 const days = [
@@ -10,7 +9,6 @@ const days = [
 export default function WorkshopsPage() {
   return (
     <div className="min-h-screen bg-[#fff6ec] text-[#1b2430]" dir="rtl">
-      <SiteMenu />
       <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-5">
         <section className="rounded-[1.6rem] bg-white p-5 lg:col-span-2">
           <p className="text-label-sm font-label-sm text-[#145a94]">تقویم ثابت هفته</p>

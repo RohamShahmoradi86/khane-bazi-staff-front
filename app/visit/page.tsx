@@ -1,5 +1,4 @@
 import Link from "next/link";
-import SiteMenu from "@/components/SiteMenu";
 
 const items = [
   { title: "اتاق مادر و کودک", text: "صندلی شیردهی، میز تعویض و سینک کوتاه، کنار سرویس همکف.", tone: "bg-[#e7f7f1] text-[#0f6f62]" },
@@ -11,7 +10,6 @@ const items = [
 export default function VisitPage() {
   return (
     <div className="min-h-screen bg-[#fff6ec] text-[#1b2430]" dir="rtl">
-      <SiteMenu />
       <main className="mx-auto max-w-4xl px-4 py-8">
         <p className="text-label-sm font-label-sm text-[#9a3412]">قبل از آمدن</p>
         <h1 className="mt-2 text-headline-lg font-headline-lg">امکانات رفاهی خانواده</h1>

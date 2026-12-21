@@ -12,7 +12,7 @@ const relationLabels = { father: "پدر", mother: "مادر", neither: "هیچ�
 const statusStyles: Record<string, string> = { pending: "bg-amber-50 text-amber-800", confirmed: "bg-emerald-50 text-emerald-800", rejected: "bg-red-50 text-red-700", cancelled: "bg-slate-100 text-slate-700" };
 const formatDate = (value: string) => new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }).format(new Date(`${value}T12:00:00`));
 const formatMoney = (value: number) => `${value.toLocaleString("fa-IR")} تومان`;
-const formatDateTime = (value: string) => new Date(value).toLocaleString("fa-IR");
+const formatDateTime = (value: string) => new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -62,7 +62,7 @@ export default function ProfilePage() {
 
   return <main dir="rtl" className="min-h-screen bg-[#fffaf2] px-4 py-8 text-[#29243b]">
     <div className="mx-auto max-w-3xl">
-      <div className="flex items-center justify-between"><Link href="/birthday" className="text-sm font-bold text-[#6d5bd0]">← صفحه اصلی</Link><button onClick={logout} className="rounded-xl border border-[#e7e1ef] bg-white px-4 py-2 text-sm font-bold">خروج از حساب</button></div>
+      <div className="flex items-center justify-between"><Link href="/" className="text-sm font-bold text-[#9a3412]">← صفحه اصلی</Link><button onClick={logout} className="rounded-xl border border-[#e7e1ef] bg-white px-4 py-2 text-sm font-bold">خروج از حساب</button></div>
       <header className="mt-6 rounded-[2rem] bg-gradient-to-l from-[#6d5bd0] to-[#9686e8] p-6 text-white shadow-lg"><p className="text-sm text-white/80">پنل والدین</p><h1 className="mt-1 text-2xl font-extrabold">پروفایل و درخواست‌های من</h1>{profile && <p className="mt-3 text-sm text-white/90">خوش اومدی، {profile.full_name}</p>}</header>
       {loading ? <p className="py-10 text-center text-[#777184]">در حال دریافت اطلاعات...</p> : error ? <p role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-red-700">{error} <Link href="/login" className="font-bold underline">ورود دوباره</Link></p> : profile && <>
         <section className="mt-5 rounded-3xl border border-[#eee8f8] bg-white p-5 shadow-sm"><h2 className="text-lg font-extrabold">اطلاعات حساب</h2><div className="mt-4 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl bg-[#faf8ff] p-3"><p className="text-xs text-[#8a8497]">نام</p><p className="mt-1 font-bold">{profile.full_name}</p></div><div className="rounded-2xl bg-[#faf8ff] p-3"><p className="text-xs text-[#8a8497]">شماره موبایل</p><p className="mt-1 font-bold" dir="ltr">{profile.phone}</p></div><div className="rounded-2xl bg-[#faf8ff] p-3"><p className="text-xs text-[#8a8497]">نسبت با کودک</p><p className="mt-1 font-bold">{relationLabels[profile.relationship_type]}</p></div></div></section>

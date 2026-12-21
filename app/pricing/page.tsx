@@ -5,64 +5,6 @@ export default function PricingPage() {
   return (
     <div className="bg-warm-cream text-on-surface antialiased min-h-screen flex flex-col" dir="rtl">
 
-<header className="sticky top-0 z-40 w-full bg-surface-white shadow-sm">
-<div className="flex justify-between items-center w-full px-space-md md:px-space-xl max-w-7xl mx-auto h-16">
-<div className="flex items-center gap-space-sm">
-<button aria-label="منو" className="p-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-all duration-200 flex items-center justify-center" id="menu-open-btn" type="button">
-<span className="material-symbols-outlined">menu</span>
-</button>
-<Link className="font-headline-sm text-headline-sm font-extrabold tracking-tight text-primary" href="/">PlayCenter</Link>
-</div>
-<a className="bg-primary-container text-on-primary-container font-label-lg text-label-lg px-space-md py-space-sm rounded-xl active:scale-95 transition-all duration-200 hover:bg-primary" href="#birthday-packages">
-        رزرو جشن تولد
-      </a>
-</div>
-</header>
-
-<div className="fixed inset-0 bg-on-surface/40 z-50 hidden transition-opacity duration-200" id="drawer-backdrop"></div>
-<aside className="fixed top-0 right-0 z-50 h-full w-72 bg-surface-white shadow-lg rounded-l-xl transform translate-x-full transition-transform duration-300 flex flex-col p-space-lg gap-space-sm" id="navigation-drawer">
-<div className="flex items-center justify-between pb-space-md mb-space-sm">
-<span className="font-headline-sm text-headline-sm text-primary">PlayCenter</span>
-<button aria-label="بستن منو" className="p-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-200" id="menu-close-btn" type="button">
-<span className="material-symbols-outlined">close</span>
-</button>
-</div>
-<nav className="flex flex-col gap-space-xs overflow-y-auto">
-<Link className="flex items-center gap-space-md text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/">
-<span className="material-symbols-outlined">home</span>
-<span>صفحه اصلی</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/services">
-<span className="material-symbols-outlined">toys</span>
-<span>خدمات و امکانات</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/birthday">
-<span className="material-symbols-outlined">cake</span>
-<span>جشن تولد</span>
-</Link>
-<Link aria-current="page" className="flex items-center gap-space-md bg-primary-fixed text-on-primary-fixed rounded-xl px-space-md py-space-sm font-label-lg text-label-lg font-bold active:scale-95 transition-all duration-200" href="/pricing">
-<span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>payments</span>
-<span>تعرفه‌ها</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/gallery">
-<span className="material-symbols-outlined">photo_library</span>
-<span>گالری تصاویر</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/about">
-<span className="material-symbols-outlined">info</span>
-<span>درباره ما</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/contact">
-<span className="material-symbols-outlined">call</span>
-<span>تماس با ما</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/faq">
-<span className="material-symbols-outlined">help</span>
-<span>سوالات متداول</span>
-</Link>
-</nav>
-</aside>
-
 <main className="flex-1 w-full max-w-md md:max-w-5xl mx-auto px-space-md py-space-lg flex flex-col gap-space-xl">
 
 <section className="bg-surface-white rounded-xl p-space-lg ambient-shadow flex flex-col gap-space-md relative overflow-hidden">
@@ -71,14 +13,14 @@ export default function PricingPage() {
 <span>تعرفه‌های شفاف ۱۴۰۳</span>
 </div>
 <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">
-        تعرفه‌ها و پکیج‌های بازی
+        ورود به خانه بازی و پکیج‌های تولد
       </h1>
 <p className="font-body-md text-body-md text-on-surface-variant">
-        تمامی قیمت‌ها با هدف شفافیت کامل و بدون هزینه‌های پنهان طراحی شده‌اند تا با خیال راحت بهترین انتخاب را برای شادی فرزندتان داشته باشید.
+        برای بازی کودک یک رزرو ورود کافی است. قیمت پکیج تولد بعد از تکمیل اطلاعات رزرو نمایش داده می‌شود.
       </p>
 <div className="flex flex-wrap gap-space-sm pt-space-xs">
-<a className="bg-primary-fixed text-on-primary-fixed px-space-md py-space-xs rounded-full font-label-sm text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors" href="#hourly-pricing">
-          ورودی ساعتی
+<a className="bg-primary-fixed text-on-primary-fixed px-space-md py-space-xs rounded-full font-label-sm text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors" href="#playhouse-entry">
+          ورود به خانه بازی
         </a>
 <a className="bg-secondary-fixed text-on-secondary-fixed px-space-md py-space-xs rounded-full font-label-sm text-label-sm hover:bg-secondary-container hover:text-on-secondary-container transition-colors" href="#birthday-packages">
           پکیج‌های تولد
@@ -89,75 +31,11 @@ export default function PricingPage() {
 </div>
 </section>
 
-<section className="flex flex-col gap-space-md" id="hourly-pricing">
-<div className="flex flex-col gap-space-xs">
-<h2 className="font-headline-sm text-headline-sm text-on-surface">ورودی عادی و تعرفه ساعتی</h2>
-<p className="font-body-md text-body-md text-on-surface-variant">تعرفه حضور در سالن بازی بر اساس روز هفته</p>
-</div>
-
-<div className="bg-surface-container p-space-xs rounded-xl grid grid-cols-2 gap-space-xs">
-<button className="py-space-sm px-space-sm rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary-container transition-all duration-200" id="btn-weekday" type="button">
-          روزهای عادی
-        </button>
-<button className="py-space-sm px-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-200" id="btn-holiday" type="button">
-          ایام تعطیل و آخر هفته
-        </button>
-</div>
-
-<div className="flex flex-col gap-space-md">
-
-<div className="bg-surface-white rounded-xl p-space-lg ambient-shadow flex items-center justify-between gap-space-md">
-<div className="flex items-center gap-space-md">
-<div className="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-<span className="material-symbols-outlined">schedule</span>
-</div>
-<div>
-<h3 className="font-title-md text-title-md text-on-surface font-bold">ساعت اول بازی</h3>
-<p className="font-label-sm text-label-sm text-on-surface-variant">دسترسی کامل به تمام وسایل</p>
-</div>
-</div>
-<div className="text-left shrink-0">
-<span className="font-headline-sm text-headline-sm text-primary block" id="price-first-hour">۱۸۰,۰۰۰</span>
-<span className="font-label-sm text-label-sm text-on-surface-variant">تومان</span>
-</div>
-</div>
-
-<div className="bg-surface-white rounded-xl p-space-lg ambient-shadow flex items-center justify-between gap-space-md">
-<div className="flex items-center gap-space-md">
-<div className="w-12 h-12 rounded-xl bg-sky-blue/25 text-on-surface flex items-center justify-center shrink-0">
-<span className="material-symbols-outlined">more_time</span>
-</div>
-<div>
-<h3 className="font-title-md text-title-md text-on-surface font-bold">هر ساعت اضافه</h3>
-<p className="font-label-sm text-label-sm text-on-surface-variant">محاسبه پس از ساعت اول</p>
-</div>
-</div>
-<div className="text-left shrink-0">
-<span className="font-headline-sm text-headline-sm text-primary block" id="price-extra-hour">۱۲۰,۰۰۰</span>
-<span className="font-label-sm text-label-sm text-on-surface-variant">تومان</span>
-</div>
-</div>
-
-<div className="bg-surface-white rounded-xl p-space-lg ambient-shadow flex items-center justify-between gap-space-md">
-<div className="flex items-center gap-space-md">
-<div className="w-12 h-12 rounded-xl bg-fresh-mint/25 text-on-surface flex items-center justify-center shrink-0">
-<span className="material-symbols-outlined">all_inclusive</span>
-</div>
-<div>
-<h3 className="font-title-md text-title-md text-on-surface font-bold">بلیت تمام‌روز</h3>
-<p className="font-label-sm text-label-sm text-on-surface-variant">بازی نامحدود در طول روز</p>
-</div>
-</div>
-<div className="text-left shrink-0">
-<span className="font-headline-sm text-headline-sm text-primary block" id="price-full-day">۴۵۰,۰۰۰</span>
-<span className="font-label-sm text-label-sm text-on-surface-variant">تومان</span>
-</div>
-</div>
-</div>
-
-<div className="bg-fresh-mint/20 rounded-xl p-space-md flex items-center gap-space-sm">
-<span className="material-symbols-outlined text-on-surface">family_restroom</span>
-<span className="font-label-sm text-label-sm text-on-surface">همراهی یک والد به ازای هر کودک کاملاً رایگان است.</span>
+<section className="flex flex-col gap-space-md" id="playhouse-entry">
+<div className="bg-surface-white rounded-xl p-space-lg ambient-shadow flex flex-col gap-space-md">
+<h2 className="font-headline-sm text-headline-sm text-on-surface">ورود به خانه بازی</h2>
+<p className="font-body-md text-body-md text-on-surface-variant">با یک رزرو، کودک از استخر توپ، ترامپولین و بازی‌های حرکتی استفاده می‌کند. همراهی یک والد برای هر کودک رایگان است.</p>
+<Link className="block w-full py-space-md rounded-xl bg-primary-container text-center text-on-primary font-label-lg text-label-lg" href="/play">رزرو ورود به خانه بازی</Link>
 </div>
 </section>
 
@@ -173,10 +51,6 @@ export default function PricingPage() {
 <span className="bg-tertiary-fixed text-on-tertiary-fixed px-space-md py-space-xs rounded-full font-label-sm text-label-sm">پکیج پایه</span>
 <span className="font-label-sm text-label-sm text-on-surface-variant">تا ۱۰ کودک</span>
 </div>
-<div className="flex items-baseline gap-space-xs">
-<span className="font-display-lg-mobile text-display-lg-mobile text-on-surface">۴,۵۰۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-surface-variant">تومان</span>
-</div>
 <ul className="flex flex-col gap-space-sm font-body-md text-body-md text-on-surface-variant">
 <li className="flex items-center gap-space-sm">
 <span className="material-symbols-outlined text-fresh-mint text-lg">check_circle</span>
@@ -191,7 +65,7 @@ export default function PricingPage() {
 <span>پذیرایی نوشیدنی و میوه فصل</span>
 </li>
 </ul>
-<Link className="block w-full py-space-md rounded-xl bg-surface-container text-center text-primary font-label-lg text-label-lg hover:bg-primary-fixed active:scale-95 transition-all duration-200" href="/birthday">
+<Link className="block w-full py-space-md rounded-xl bg-surface-container text-center text-primary font-label-lg text-label-lg hover:bg-primary-fixed active:scale-95 transition-all duration-200" href="/birthday/reserve?package=basic">
             انتخاب پکیج پایه
           </Link>
 </article>
@@ -200,10 +74,6 @@ export default function PricingPage() {
 <div className="flex items-center justify-between">
 <span className="bg-tertiary-fixed text-on-tertiary-fixed px-space-md py-space-xs rounded-full font-label-sm text-label-sm font-bold">پکیج ویژه • محبوب‌ترین</span>
 <span className="font-label-sm text-label-sm text-on-primary-container/80">تا ۱۵ کودک</span>
-</div>
-<div className="flex items-baseline gap-space-xs">
-<span className="font-display-lg-mobile text-display-lg-mobile text-on-primary">۷,۸۰۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-primary-container/80">تومان</span>
 </div>
 <ul className="flex flex-col gap-space-sm font-body-md text-body-md text-on-primary-container">
 <li className="flex items-center gap-space-sm">
@@ -219,7 +89,7 @@ export default function PricingPage() {
 <span>کیک ۲ کیلویی سفارشی و عکاسی دیجیتال</span>
 </li>
 </ul>
-<Link className="block w-full py-space-md rounded-xl bg-tertiary-fixed text-center text-on-tertiary-fixed font-label-lg text-label-lg font-bold hover:bg-tertiary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday">
+<Link className="block w-full py-space-md rounded-xl bg-tertiary-fixed text-center text-on-tertiary-fixed font-label-lg text-label-lg font-bold hover:bg-tertiary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday/reserve?package=special">
             رزرو پکیج ویژه
           </Link>
 </article>
@@ -228,10 +98,6 @@ export default function PricingPage() {
 <div className="flex items-center justify-between">
 <span className="bg-secondary-container text-on-secondary-container px-space-md py-space-xs rounded-full font-label-sm text-label-sm font-bold">پکیج VIP</span>
 <span className="font-label-sm text-label-sm text-on-surface-variant">تا ۲۵ کودک</span>
-</div>
-<div className="flex items-baseline gap-space-xs">
-<span className="font-display-lg-mobile text-display-lg-mobile text-on-surface">۱۲,۵۰۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-surface-variant">تومان</span>
 </div>
 <ul className="flex flex-col gap-space-sm font-body-md text-body-md text-on-surface-variant">
 <li className="flex items-center gap-space-sm">
@@ -247,7 +113,7 @@ export default function PricingPage() {
 <span>کیک ۳ کیلویی، پذیرایی کامل، گریم کودک و نمایش عروسکی</span>
 </li>
 </ul>
-<Link className="block w-full py-space-md rounded-xl bg-secondary-container text-center text-on-secondary-container font-label-lg text-label-lg font-bold hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday">
+<Link className="block w-full py-space-md rounded-xl bg-secondary-container text-center text-on-secondary-container font-label-lg text-label-lg font-bold hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday/reserve?package=vip">
             رزرو پکیج VIP
           </Link>
 </article>

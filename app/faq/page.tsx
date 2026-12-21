@@ -5,62 +5,6 @@ export default function FaqPage() {
   return (
     <div className="bg-warm-cream text-on-surface min-h-screen flex flex-col" dir="rtl">
 
-<header className="sticky top-0 z-40 w-full bg-surface-white shadow-sm">
-<div className="flex justify-between items-center w-full px-space-md md:px-space-xl max-w-7xl mx-auto h-16">
-<div className="flex items-center gap-space-sm">
-<button aria-label="منو" className="p-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-all duration-200 flex items-center justify-center" id="menuBtn">
-<span className="material-symbols-outlined">menu</span>
-</button>
-<Link className="text-headline-sm font-headline-sm text-primary tracking-tight" href="/">PlayCenter</Link>
-</div>
-<Link className="bg-primary-container text-on-primary-container font-label-lg text-label-lg px-space-md py-space-sm rounded-xl hover:bg-primary active:scale-95 transition-all duration-200" href="/birthday">رزرو جشن تولد</Link>
-</div>
-</header>
-
-<div className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-xs hidden transition-opacity duration-200" id="drawerOverlay"></div>
-<aside className="fixed top-0 right-0 z-50 h-full w-72 bg-surface-white shadow-lg rounded-l-xl p-space-lg flex flex-col gap-space-sm transform translate-x-full transition-transform duration-300" id="navDrawer">
-<div className="flex items-center justify-between pb-space-md mb-space-sm">
-<span className="text-headline-sm font-headline-sm text-primary">PlayCenter</span>
-<button aria-label="بستن منو" className="p-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-200 flex items-center justify-center" id="closeDrawerBtn">
-<span className="material-symbols-outlined">close</span>
-</button>
-</div>
-<nav className="flex flex-col gap-space-xs overflow-y-auto">
-<Link className="flex items-center gap-space-md text-label-lg font-label-lg text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="/">
-<span className="material-symbols-outlined">home</span>
-<span>صفحه اصلی</span>
-</Link>
-<Link className="flex items-center gap-space-md text-label-lg font-label-lg text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="/services">
-<span className="material-symbols-outlined">toys</span>
-<span>خدمات و امکانات</span>
-</Link>
-<Link className="flex items-center gap-space-md text-label-lg font-label-lg text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="/birthday">
-<span className="material-symbols-outlined">cake</span>
-<span>جشن تولد</span>
-</Link>
-<Link className="flex items-center gap-space-md text-label-lg font-label-lg text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="/pricing">
-<span className="material-symbols-outlined">payments</span>
-<span>تعرفه‌ها</span>
-</Link>
-<Link className="flex items-center gap-space-md text-label-lg font-label-lg text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="/gallery">
-<span className="material-symbols-outlined">photo_library</span>
-<span>گالری تصاویر</span>
-</Link>
-<Link className="flex items-center gap-space-md text-label-lg font-label-lg text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="/about">
-<span className="material-symbols-outlined">info</span>
-<span>درباره ما</span>
-</Link>
-<Link className="flex items-center gap-space-md text-label-lg font-label-lg text-on-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="/contact">
-<span className="material-symbols-outlined">call</span>
-<span>تماس با ما</span>
-</Link>
-<Link className="flex items-center gap-space-md text-label-lg font-label-lg bg-primary-fixed text-on-primary-fixed rounded-xl px-space-md py-space-sm font-bold active:scale-95 transition-all duration-200" href="/faq">
-<span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>help</span>
-<span>سوالات متداول</span>
-</Link>
-</nav>
-</aside>
-
 <main className="flex-1 w-full max-w-md md:max-w-5xl mx-auto px-space-md py-space-lg flex flex-col gap-space-lg">
 
 <section className="flex flex-col gap-space-sm pt-space-xs">
@@ -151,14 +95,14 @@ export default function FaqPage() {
 <button className="accordion-trigger w-full flex items-center justify-between gap-space-sm text-right">
 <div className="flex flex-col gap-1">
 <span className="self-start px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">تعرفه‌ها</span>
-<h2 className="font-title-md text-title-md text-on-surface">تعرفه ورودی ساعتی و روزانه چگونه محاسبه می‌شود؟</h2>
+<h2 className="font-title-md text-title-md text-on-surface">برای ورود به خانه بازی چه رزروی لازم است؟</h2>
 </div>
 <span className="material-symbols-outlined accordion-icon text-primary shrink-0">expand_more</span>
 </button>
 <div className="accordion-content">
 <div className="accordion-inner">
 <p className="pt-space-sm mt-space-sm border-t border-surface-variant/60 font-body-md text-body-md text-on-surface-variant">
-              تعرفه‌ها به صورت سانس‌های ۱ ساعته، ۲ ساعته و بلیت نامحدود روزانه ارائه می‌شوند. ورود یک نفر والدین همراه کودک رایگان است و برای همراهان اضافه هزینه ورودی کافه محاسبه می‌گردد.
+              برای ورود کودک به خانه بازی یک رزرو کافی است و لازم نیست برای ترامپولین یا استخر توپ جداگانه رزرو کنید. ورود یک نفر والدین همراه کودک رایگان است.
             </p>
 </div>
 </div>

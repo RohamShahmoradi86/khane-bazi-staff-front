@@ -93,7 +93,7 @@ export function getPublicServices() {
   return apiRequest<PublicService[]>(`/public/${TENANT_SLUG}/services`);
 }
 
-export type CafeMenuItem = { id: number; name: string; category: string; price: number; in_stock: boolean };
+export type CafeMenuItem = { id: number; sku?: string; name: string; category: string; price: number; in_stock: boolean };
 
 export function getCafeMenu() {
   return apiRequest<CafeMenuItem[]>(`/public/${TENANT_SLUG}/cafe-menu`);

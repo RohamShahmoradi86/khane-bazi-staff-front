@@ -175,10 +175,11 @@ export default function LegacyInteractions({ page }: Props) {
           if (labels[1]) labels[1].textContent = `تا ${toFa(item.max_children)} کودک`;
           const capacity = Array.from(card.querySelectorAll<HTMLElement>("span")).find((node) => (node.textContent || "").includes("کودک"));
           if (capacity) capacity.textContent = `تا ${toFa(item.max_children)} کودک`;
-          const price = card.querySelector<HTMLElement>(".font-display-lg-mobile");
-          if (price) price.textContent = toFa(item.price);
-          const action = card.querySelector<HTMLElement>("a, button");
-          if (action) action.textContent = `رزرو ${item.name}`;
+          const action = card.querySelector<HTMLAnchorElement>("a, button");
+          if (action) {
+            action.textContent = `رزرو ${item.name}`;
+            if (action instanceof HTMLAnchorElement) action.href = `/birthday/reserve?package=${item.slug}`;
+          }
         });
         const addonCards = Array.from(document.querySelectorAll<HTMLElement>("#addons > div.grid > div"));
         addonCards.forEach((card, index) => {

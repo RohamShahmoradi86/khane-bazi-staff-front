@@ -6,13 +6,12 @@ import { useState } from "react";
 const links = [
   { href: "/", label: "صفحه اصلی", icon: "home" },
   { href: "/services", label: "خدمات و بازی‌ها", icon: "attractions" },
-  { href: "/play", label: "رزرو سانس بازی", icon: "sports_gymnastics" },
-  { href: "/mirror", label: "آینه جادویی", icon: "auto_awesome" },
+  { href: "/play", label: "رزرو ورود به خانه بازی", icon: "sports_gymnastics" },
   { href: "/birthday", label: "پکیج‌های تولد", icon: "celebration" },
+  { href: "/profile", label: "پنل والدین", icon: "family_restroom" },
   { href: "/cafe", label: "منوی کافه", icon: "local_cafe" },
   { href: "/workshops", label: "کارگاه‌ها", icon: "palette" },
-  { href: "/visit", label: "امکانات خانواده", icon: "family_restroom" },
-  { href: "/pricing", label: "تعرفه‌ها", icon: "payments" },
+  { href: "/visit", label: "امکانات خانواده", icon: "emoji_people" },
   { href: "/gallery", label: "گالری تصاویر", icon: "photo_library" },
   { href: "/faq", label: "سوالات متداول", icon: "help" },
 ];
@@ -43,14 +42,19 @@ export default function SiteMenu() {
           <nav className="hidden items-center gap-5 lg:flex">
             <Link className="text-label-lg font-label-lg text-[#9a3412]" href="/">صفحه اصلی</Link>
             <Link className="text-label-lg font-label-lg text-[#3e4a5a] hover:text-[#9a3412]" href="/services">امکانات</Link>
-            <Link className="text-label-lg font-label-lg text-[#0f6f62] hover:text-[#9a3412]" href="/mirror">آینه جادویی</Link>
+            <Link className="text-label-lg font-label-lg text-[#3e4a5a] hover:text-[#9a3412]" href="/play">ورود به خانه بازی</Link>
             <Link className="text-label-lg font-label-lg text-[#3e4a5a] hover:text-[#9a3412]" href="/birthday">تولد</Link>
-            <Link className="text-label-lg font-label-lg text-[#3e4a5a] hover:text-[#9a3412]" href="/pricing">تعرفه‌ها</Link>
+            <Link className="text-label-lg font-label-lg text-[#3e4a5a] hover:text-[#9a3412]" href="/profile">پنل والدین</Link>
           </nav>
-          <Link className="flex items-center gap-1.5 rounded-xl bg-[#d4533e] px-4 py-2.5 text-label-lg font-label-lg text-white shadow-sm hover:bg-[#b53b28]" href="/birthday">
-            <span className="material-symbols-outlined text-[18px]">celebration</span>
-            <span>رزرو جشن تولد</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link className="hidden rounded-xl bg-[#fff1e4] px-3 py-2.5 text-label-lg font-label-lg text-[#9a3412] sm:inline-flex" href="/profile">
+              پنل والدین
+            </Link>
+            <Link className="flex items-center gap-1.5 rounded-xl bg-[#d4533e] px-4 py-2.5 text-label-lg font-label-lg text-white shadow-sm hover:bg-[#b53b28]" href="/play">
+              <span className="material-symbols-outlined text-[18px]">sports_gymnastics</span>
+              <span>رزرو ورود</span>
+            </Link>
+          </div>
         </div>
       </header>
       <button

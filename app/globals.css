@@ -16,6 +16,7 @@ body { font-family: "Vazirmatn", sans-serif; min-height: 100vh; }
 .ambient-shadow-lg { box-shadow: 0 14px 32px rgba(90, 59, 190, 0.14); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .accordion-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease-out; }
 .accordion-item.open .accordion-content { grid-template-rows: 1fr; }
 .accordion-inner { overflow: hidden; }

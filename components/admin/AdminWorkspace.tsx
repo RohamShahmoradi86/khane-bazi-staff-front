@@ -14,8 +14,8 @@ const parseAdminNumber = (value: unknown, fallback = 0) => {
   const parsed = Number(digits);
   return Number.isFinite(parsed) ? parsed : fallback;
 };
-const faDate = (v: string) => v ? new Date(v).toLocaleDateString("fa-IR") : "—";
-const faDateTime = (v: string) => v ? new Date(v).toLocaleString("fa-IR", { dateStyle: "short", timeStyle: "short" }) : "—";
+const faDate = (v: string) => v ? new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }).format(new Date(v.includes("T") ? v : `${v}T12:00:00`)) : "—";
+const faDateTime = (v: string) => v ? new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(v)) : "—";
 const statusText: Record<string, string> = { pending: "در انتظار", confirmed: "تأییدشده", rejected: "ردشده", cancelled: "لغوشده", active: "در حال بازی", completed: "پایان‌یافته", new: "جدید", preparing: "در حال آماده‌سازی", ready: "آماده تحویل", served: "تحویل‌شده", unpaid: "پرداخت‌نشده", partial: "پرداخت ناقص", paid: "تسویه‌شده", unread: "خوانده‌نشده", read: "خوانده‌شده", closed: "بسته‌شده" };
 
 function Button({ children, onClick, type = "button", disabled = false, tone = "primary" }: { children: ReactNode; onClick?: () => void; type?: "button" | "submit"; disabled?: boolean; tone?: "primary" | "light" | "danger" }) {

@@ -1,13 +1,10 @@
 import Link from "next/link";
 import LegacyInteractions from "@/components/LegacyInteractions";
 import MagicMirror from "@/components/MagicMirror";
-import SiteMenu from "@/components/SiteMenu";
-
 export default function HomePage() {
   return (
     <div className="bg-warm-cream text-on-background antialiased selection:bg-primary-fixed selection:text-on-primary-fixed" dir="rtl">
 
-<SiteMenu />
 <main className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 space-y-12 pb-16 pt-4">
 
 <section className="relative rounded-3xl overflow-hidden bg-surface-white ambient-shadow" id="hero">
@@ -18,22 +15,22 @@ export default function HomePage() {
 <div className="lg:col-span-6 p-6 md:p-10 lg:p-12 space-y-6 order-2 lg:order-1">
 <div className="inline-flex items-center gap-2 bg-[#FFCA58]/25 text-on-tertiary-fixed-variant px-3.5 py-1.5 rounded-full font-label-sm text-label-sm">
 <span className="material-symbols-outlined text-[16px]">auto_awesome</span>
-<span>مجموعه تخصصی بازی و سرگرمی کودک</span>
+<span>جایی که شادی کوچولو کامل دیده می‌شود</span>
 </div>
 <h1 className="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-surface">
-            دنیایی از بازی، شادی و خاطره‌های قشنگ!
+            کوچولوی شما اینجا می‌خندد، بازی می‌کند و خاطره‌ می‌سازد
           </h1>
 <p className="font-body-lg text-body-lg text-on-surface-variant">
-            سالن بازی امن برای یک تا ده سال، کافه با دید کامل برای والدین، و آینه جادویی که چهره کودک را به شخصیت دلخواهش تبدیل می‌کند.
+            پلی‌سنتر برای این ساخته شده که والدین شادی کامل کودک را ببینند: بازی امن، حرکت شاد، جشن تولد، و لحظه‌های خوشحال کوچولو در پنل خانواده.
           </p>
 <div className="flex flex-col sm:flex-row gap-3 pt-2">
-<Link className="bg-primary-container text-on-primary font-label-lg text-label-lg px-6 py-3.5 rounded-2xl text-center shadow-sm hover:bg-primary active:scale-95 transition-all duration-200 flex items-center justify-center gap-2" href="/birthday">
-<span className="material-symbols-outlined text-[20px]">celebration</span>
-<span>رزرو جشن تولد</span>
+<Link className="bg-primary-container text-on-primary font-label-lg text-label-lg px-6 py-3.5 rounded-2xl text-center shadow-sm hover:bg-primary active:scale-95 transition-all duration-200 flex items-center justify-center gap-2" href="/play">
+<span className="material-symbols-outlined text-[20px]">sports_gymnastics</span>
+<span>رزرو ورود به خانه بازی</span>
 </Link>
-<Link className="bg-[#e8a317] text-[#3a2a00] font-label-lg text-label-lg px-6 py-3.5 rounded-2xl text-center hover:bg-[#d3920d] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2" href="/mirror">
-<span className="material-symbols-outlined text-[20px]">auto_awesome</span>
-<span>آینه جادویی را امتحان کن</span>
+<Link className="bg-[#e8a317] text-[#3a2a00] font-label-lg text-label-lg px-6 py-3.5 rounded-2xl text-center hover:bg-[#d3920d] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2" href="/profile">
+<span className="material-symbols-outlined text-[20px]">family_restroom</span>
+<span>پنل والدین</span>
 </Link>
 </div>
 </div>
@@ -76,13 +73,13 @@ export default function HomePage() {
 <div className="pointer-events-none absolute -top-12 -left-12 w-36 h-36 rounded-full bg-sky-blue/20 blur-xl"></div>
 <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 relative z-10">
 <div>
-<span className="font-label-sm text-label-sm text-[#0d5880] bg-sky-blue/25 px-3 py-1 rounded-full">امکانات مجموعه</span>
+<span className="font-label-sm text-label-sm text-[#0d5880] bg-sky-blue/25 px-3 py-1 rounded-full">دنیای بازی کوچولو</span>
 <h2 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface mt-2">
-            خدمات و فضاهای بازی
+            هر گوشه سالن برای خنده و بازی ساخته شده
           </h2>
 </div>
 <p className="font-body-md text-body-md text-on-surface-variant max-w-md">
-          فضاهای متنوع و استاندارد برای تخلیه انرژی، خلاقیت و شادی کودکان در کنار آرامش والدین.
+          کودک با یک ورود از همه این فضاها استفاده می‌کند. لازم نیست برای ترامپولین یا استخر توپ جداگانه رزرو کنید.
         </p>
 </div>
 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 relative z-10">
@@ -91,10 +88,14 @@ export default function HomePage() {
 <div className="h-48 w-full overflow-hidden">
 <img className="w-full h-full object-cover" data-alt="A clean, spacious indoor ball pit filled with thousands of pastel purple, warm yellow, and white plastic balls in a modern children's play center. Soft diffused lighting highlights the playful textures and safe padded edges, matching a calm and joyful light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0hR6-mWpoq8v8G4c68KBUaIEq8pv5UrcZ7TXAWesIW8i0hvOm7kWnfB50Q4jHDk7l1DaKXlMMGpjWXBSu0zt7kGtjG2_ja7BxHH-kVlXs0WzOyCcvxF43mvfjzP1Z5Vx__BaxQwOjB_EPRGVwsVPKa7zUb9Fz30Nii9G0e5JP-RrUyM-LDHNqsV-fWaoDr4AFDN-fhYZrpUeUNGu6oXuMV4muvMIl08B4ozXZGmaO" />
 </div>
-<div className="p-5 space-y-2 flex-1">
-<h3 className="font-title-lg text-title-lg text-on-surface">استخر توپ</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">استخر توپ بزرگ و ضدعفونی‌شده با توپ‌های نرم و استاندارد برای بازی ایمن کوچولوها.</p>
-<Link className="inline-flex text-label-lg font-label-lg text-[#9a3412]" href="/play">رزرو این سانس</Link>
+<div className="p-5 space-y-3 flex-1">
+<h3 className="font-title-lg text-title-lg text-on-surface">استخر توپ رنگی</h3>
+<ul className="space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>توپ‌های نرم و رنگی با لبه ضربه‌گیر</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>تمیزکاری روزانه توپ‌ها و سطوح</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>نظارت مربی در همان نزدیکی</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-primary-container text-[20px]">sports_gymnastics</span><span>با ورود به خانه بازی در دسترس است</span></li>
+</ul>
 </div>
 </article>
 
@@ -102,10 +103,14 @@ export default function HomePage() {
 <div className="h-48 w-full overflow-hidden">
 <img className="w-full h-full object-cover" data-alt="A modern indoor trampoline zone for kids with padded safety walls in soft lavender and warm cream tones. Bright, even architectural lighting illuminates the bouncy mats, creating an energetic yet safe environment in a contemporary family play center." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-JdMV9XmwOXv8hYrQjZ83AG_b9NmLi53Lmc4J0xIgvPMMNXzxSoZMMcR8RHxpIafLFonJpgX7uwnmrKqGzAbbZoyVlRSYZqrrRlfQkSHO7Io7VOzVYEqkQwayU8e16ZwMZUF4ODpBKNjih2NPAmFR2Co8dRIwXrdsSStNG1XF7q410ShEHclaYqG6IW9V15v1LnLmVm14uQNkK25zqtiOAN6sMJSt-uUDypiycgbY" />
 </div>
-<div className="p-5 space-y-2 flex-1">
-<h3 className="font-title-lg text-title-lg text-on-surface">ترامپولین</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">فضای پرش استاندارد با دیواره‌های محافظ نرم برای تخلیه انرژی و تقویت تعادل.</p>
-<Link className="inline-flex text-label-lg font-label-lg text-[#145a94]" href="/play?zone=move">سانس حرکتی</Link>
+<div className="p-5 space-y-3 flex-1">
+<h3 className="font-title-lg text-title-lg text-on-surface">ترامپولین پرشی</h3>
+<ul className="space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>تشک نرم و دیواره محافظ دور تا دور</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>جوراب ضدلغزش برای پرش ایمن</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>تخلیه انرژی و تقویت تعادل کودک</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-primary-container text-[20px]">sports_gymnastics</span><span>بدون رزرو جدا؛ بخشی از ورود به خانه بازی</span></li>
+</ul>
 </div>
 </article>
 
@@ -113,10 +118,14 @@ export default function HomePage() {
 <div className="h-48 w-full overflow-hidden">
 <img className="w-full h-full object-cover" data-alt="An engaging indoor obstacle course and active play structure for children with soft climbing ramps, tunnels, and slides. Styled in a modern, clean palette of soft purple, yellow, and cream with bright, welcoming ambient lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtakDCS1IhT71miFj8Yf1FK9OmEN_C7RQ7411hXEdgm2ECrPWONqvd0z961r7CX9s_UHg-60a-BAoAL5ZDkWyMiIMoXNLDmNtVCIDTn8ktKbRmHNbIINo0ByS-Xz9hkgqR3Q1Jb6qzoBgUhkolah_c2qrYrsXv0RL8Q5_8mzgP0edpcu7SqSN06BHfEkej1bB2b_hodcCkZbPE1JmhgfQJgZOOdLx_gTSKFGJpLyVd" />
 </div>
-<div className="p-5 space-y-2 flex-1">
-<h3 className="font-title-lg text-title-lg text-on-surface">بازی‌های حرکتی</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">مسیرهای ماجراجویی، تونل‌ها و سرسره‌های مهیج برای تقویت مهارت‌های حرکتی کودکان.</p>
-<Link className="inline-flex text-label-lg font-label-lg text-[#145a94]" href="/play?zone=move">رزرو مسیر حرکتی</Link>
+<div className="p-5 space-y-3 flex-1">
+<h3 className="font-title-lg text-title-lg text-on-surface">بازی‌های حرکتی و ماجراجویی</h3>
+<ul className="space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>تونل، سطح شیب‌دار، سرسره و مسیر مانع</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>خزیدن، بالا رفتن و تمرین مهارت حرکتی</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>دید کامل والدین از کافه</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-primary-container text-[20px]">sports_gymnastics</span><span>با یک ورود به خانه بازی قابل استفاده است</span></li>
+</ul>
 </div>
 </article>
 
@@ -124,10 +133,14 @@ export default function HomePage() {
 <div className="h-48 w-full overflow-hidden">
 <img className="w-full h-full object-cover" data-alt="A dedicated toddler soft-play area featuring cushioned geometric blocks, miniature slides, and wooden educational toys on a warm cream mat. Soft natural light fills the calm, modern space designed for young children's safety." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR0NWDZYLr4mAbCSXPUKZgoQew41NM73Ew4Li36n5GEBFQ--jT1DKT4ZLVoeUZ7SNttuidtNBaD3wrcyFsAZsNaIV0jNApKNVwV9OcE5bITNNM77KAMhVdXo_xybQ5QVXykMHFad-_oIp7p8DqaxWptjHMEjBAURN5F5dGNFLSM2WvoB1otZYO-1OhnBoFzsyEZkXIgVybMjHNx-0n7c2GWKD08kXaC89BonMg8vPw" />
 </div>
-<div className="p-5 space-y-2 flex-1">
-<h3 className="font-title-lg text-title-lg text-on-surface">فضای بازی کودکان</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">بخش اختصاصی و آرام برای خردسالان با اسباب‌بازی‌های فکری، لگو و کف‌پوش نرم.</p>
-<Link className="inline-flex text-label-lg font-label-lg text-[#0f6f62]" href="/visit">امکانات این بخش</Link>
+<div className="p-5 space-y-3 flex-1">
+<h3 className="font-title-lg text-title-lg text-on-surface">گوشه نرم خردسالان</h3>
+<ul className="space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>بلوک نرم، سرسره کوتاه و لگو</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>کف‌پوش ابری و فضای آرام‌تر</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>مناسب اولین تجربه‌های خانه بازی</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-primary-container text-[20px]">child_care</span><span>جدا از فضای پرتحرک کودکان بزرگ‌تر</span></li>
+</ul>
 </div>
 </article>
 
@@ -135,9 +148,13 @@ export default function HomePage() {
 <div className="h-48 w-full overflow-hidden">
 <img className="w-full h-full object-cover" data-alt="A cozy, modern parents' cafe overlooking an indoor children's playground through a clean glass partition. Comfortable seating, warm wooden tables, and soft cream and lavender accents create a relaxing spot for parents to enjoy coffee." src="https://lh3.googleusercontent.com/aida-public/AB6AXuArlIiDZsyPf9vwOm26wtZMGKXBJcGCXKFv5sWu5MJ6wScNc947EBFT6wUbi8VVOuXD5kL5JAgpjUAZYA6t3VbNMk5iGeyTHBS8am-7VNUt7MOwuMpAlAhMztVlFRt2iKsf3XcNPOxJVr7louzpqKI24nsWocZrATCLqZRHSFUFG0sg26WJFD3NvPU1xEl51r_rHzL-q31pezawQWiimcCZXXfvd0mGEmNRyCjRtwS9" />
 </div>
-<div className="p-5 space-y-2 flex-1">
+<div className="p-5 space-y-3 flex-1">
 <h3 className="font-title-lg text-title-lg text-on-surface">کافه والدین</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">فضای دنج با دید کامل به سالن بازی، همراه با نوشیدنی‌های گرم و سرد و میان‌وعده‌های سالم.</p>
+<ul className="space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>دید کامل به سالن بازی از جای نشستن</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>نوشیدنی گرم و سرد برای والدین</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>میان‌وعده سالم برای کودک و خانواده</span></li>
+</ul>
 <Link className="inline-flex text-label-lg font-label-lg text-[#0f6f62]" href="/cafe">دیدن منوی کافه</Link>
 </div>
 </article>
@@ -146,10 +163,14 @@ export default function HomePage() {
 <div className="h-48 w-full overflow-hidden">
 <img className="w-full h-full object-cover" data-alt="A stylishly decorated private children's birthday party room with pastel purple and warm yellow balloon arches, a modern kid-sized dining table, and soft ambient lighting. Clean, joyful, and ready for a family celebration." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxQ7ygeJ0dgRpQSHRGNbgM_r5x6Y-W1zuF2Yr71WaTIswQrEA1lOR-DsgzrMGJCkc08YV18zxqDcG3clcFd3C5fYGZnaZTRdDj-SXCfuFoQHrb2qd7UU1JIpj60dKDODOMI2tn2xIbI3kvjA0Bvari-A7nqhRsSLQS2oianvkZtsE82ClElZMptgtsBptG_P84UypFIo8zn30JqLmVcjZ5riWj6OMc5KcEfmE9WT9-" />
 </div>
-<div className="p-5 space-y-2 flex-1">
+<div className="p-5 space-y-3 flex-1">
 <h3 className="font-title-lg text-title-lg text-on-surface">سالن جشن تولد</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">اتاق‌های اختصاصی با دکوراسیون مدرن و تم‌های متنوع برای برگزاری جشن‌های به‌یادماندنی.</p>
-<Link className="inline-flex text-label-lg font-label-lg text-[#9a3412]" href="/birthday">رزرو سالن تولد</Link>
+<ul className="space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>سالن اختصاصی برای کیک و مهمان‌ها</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>انتخاب تم جشن هنگام رزرو</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>دسترسی مهمان‌ها به سالن بازی</span></li>
+</ul>
+<Link className="inline-flex text-label-lg font-label-lg text-[#9a3412]" href="/birthday">دیدن پکیج‌های تولد</Link>
 </div>
 </article>
 </div>
@@ -178,11 +199,7 @@ export default function HomePage() {
 <div className="space-y-4">
 <div className="flex items-center justify-between">
 <h3 className="font-headline-sm text-headline-sm text-on-surface">پکیج پایه</h3>
-<span className="font-label-sm text-label-sm bg-warm-cream text-on-surface-variant px-2.5 py-1 rounded-full">قیمت نمونه</span>
-</div>
-<div>
-<span className="font-headline-md text-headline-md text-primary-container">۴,۵۰۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-surface-variant">تومان</span>
+<span className="font-label-sm text-label-sm bg-warm-cream text-on-surface-variant px-2.5 py-1 rounded-full">جشن خودمونی</span>
 </div>
 <ul className="space-y-2.5 font-body-md text-body-md text-on-surface-variant">
 <li className="flex items-center gap-2">
@@ -203,8 +220,8 @@ export default function HomePage() {
 </li>
 </ul>
 </div>
-<Link className="w-full bg-primary-fixed text-on-primary-fixed-variant font-label-lg text-label-lg py-3 rounded-2xl text-center hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="/contact">
-            رزرو پکیج
+<Link className="w-full bg-primary-fixed text-on-primary-fixed-variant font-label-lg text-label-lg py-3 rounded-2xl text-center hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday/reserve?package=basic">
+            انتخاب و رزرو پکیج پایه
           </Link>
 </div>
 
@@ -212,11 +229,7 @@ export default function HomePage() {
 <div className="space-y-4">
 <div className="flex items-center justify-between">
 <h3 className="font-headline-sm text-headline-sm text-primary-container">پکیج ویژه</h3>
-<span className="font-label-sm text-label-sm bg-[#FFCA58]/35 text-on-tertiary-fixed-variant px-2.5 py-1 rounded-full">محبوب‌ترین • قیمت نمونه</span>
-</div>
-<div>
-<span className="font-headline-md text-headline-md text-primary-container">۷,۸۰۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-surface-variant">تومان</span>
+<span className="font-label-sm text-label-sm bg-[#FFCA58]/35 text-on-tertiary-fixed-variant px-2.5 py-1 rounded-full">محبوب خانواده‌ها</span>
 </div>
 <ul className="space-y-2.5 font-body-md text-body-md text-on-surface-variant">
 <li className="flex items-center gap-2">
@@ -237,8 +250,8 @@ export default function HomePage() {
 </li>
 </ul>
 </div>
-<Link className="w-full bg-primary-container text-on-primary font-label-lg text-label-lg py-3 rounded-2xl text-center shadow-sm hover:bg-primary active:scale-95 transition-all duration-200" href="/contact">
-            رزرو پکیج
+<Link className="w-full bg-primary-container text-on-primary font-label-lg text-label-lg py-3 rounded-2xl text-center shadow-sm hover:bg-primary active:scale-95 transition-all duration-200" href="/birthday/reserve?package=special">
+            انتخاب و رزرو پکیج ویژه
           </Link>
 </div>
 
@@ -246,11 +259,7 @@ export default function HomePage() {
 <div className="space-y-4">
 <div className="flex items-center justify-between">
 <h3 className="font-headline-sm text-headline-sm text-on-surface">پکیج VIP</h3>
-<span className="font-label-sm text-label-sm bg-warm-cream text-on-surface-variant px-2.5 py-1 rounded-full">قیمت نمونه</span>
-</div>
-<div>
-<span className="font-headline-md text-headline-md text-primary-container">۱۲,۵۰۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-surface-variant">تومان</span>
+<span className="font-label-sm text-label-sm bg-warm-cream text-on-surface-variant px-2.5 py-1 rounded-full">جشن اختصاصی</span>
 </div>
 <ul className="space-y-2.5 font-body-md text-body-md text-on-surface-variant">
 <li className="flex items-center gap-2">
@@ -271,57 +280,20 @@ export default function HomePage() {
 </li>
 </ul>
 </div>
-<Link className="w-full bg-primary-fixed text-on-primary-fixed-variant font-label-lg text-label-lg py-3 rounded-2xl text-center hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="/contact">
-            رزرو پکیج
+<Link className="w-full bg-primary-fixed text-on-primary-fixed-variant font-label-lg text-label-lg py-3 rounded-2xl text-center hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday/reserve?package=vip">
+            انتخاب و رزرو پکیج VIP
           </Link>
 </div>
 </div>
 </section>
 
-<section className="space-y-6" id="pricing">
-<div className="text-center max-w-2xl mx-auto space-y-2">
-<span className="font-label-sm text-label-sm bg-fresh-mint/20 text-[#116b54] px-3 py-1 rounded-full">تعرفه‌های شفاف</span>
-<h2 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">
-          تعرفه‌ها و ورودی
-        </h2>
-<p className="font-body-md text-body-md text-on-surface-variant">
-          تمامی مبالغ به صورت قیمت نمونه درج شده‌اند. ورود یک نفر همراه (والدین) رایگان است.
-        </p>
-</div>
-<div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-<div className="bg-surface-white rounded-3xl p-6 ambient-shadow space-y-4">
-<div className="w-12 h-12 rounded-2xl bg-primary-fixed text-primary-container flex items-center justify-center">
-<span className="material-symbols-outlined">confirmation_number</span>
-</div>
-<h3 className="font-title-lg text-title-lg text-on-surface">ورودی عادی</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">استفاده از تمامی فضاهای بازی در روزهای شنبه تا چهارشنبه</p>
-<div className="pt-2">
-<span className="font-headline-md text-headline-md text-primary-container">۲۲۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-surface-variant">تومان (قیمت نمونه)</span>
-</div>
-</div>
-<div className="bg-surface-white rounded-3xl p-6 ambient-shadow space-y-4">
-<div className="w-12 h-12 rounded-2xl bg-[#FFCA58]/25 text-on-tertiary-fixed-variant flex items-center justify-center">
-<span className="material-symbols-outlined">timer</span>
-</div>
-<h3 className="font-title-lg text-title-lg text-on-surface">تعرفه ساعتی</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">مناسب برای بازی‌های کوتاه‌مدت (به ازای هر یک ساعت)</p>
-<div className="pt-2">
-<span className="font-headline-md text-headline-md text-primary-container">۱۴۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-surface-variant">تومان (قیمت نمونه)</span>
-</div>
-</div>
-<div className="bg-surface-white rounded-3xl p-6 ambient-shadow space-y-4">
-<div className="w-12 h-12 rounded-2xl bg-[#FF8278]/20 text-[#9c2720] flex items-center justify-center">
-<span className="material-symbols-outlined">event_available</span>
-</div>
-<h3 className="font-title-lg text-title-lg text-on-surface">ایام تعطیل</h3>
-<p className="font-body-md text-body-md text-on-surface-variant">روزهای پنج‌شنبه، جمعه و تعطیلات رسمی با برنامه‌های شاد</p>
-<div className="pt-2">
-<span className="font-headline-md text-headline-md text-primary-container">۲۸۰,۰۰۰</span>
-<span className="font-body-md text-body-md text-on-surface-variant">تومان (قیمت نمونه)</span>
-</div>
-</div>
+<section className="rounded-3xl bg-white p-6 text-center shadow-sm md:p-8" id="visit-playhouse">
+<span className="font-label-sm text-label-sm bg-fresh-mint/20 text-[#116b54] px-3 py-1 rounded-full">ورود به خانه بازی</span>
+<h2 className="mt-3 font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">یک رزرو برای همه بازی‌ها</h2>
+<p className="mx-auto mt-2 max-w-2xl font-body-md text-body-md text-on-surface-variant">برای ترامپولین، استخر توپ یا بازی حرکتی رزرو جدا لازم نیست. کودک وارد خانه بازی می‌شود و از همه فضاها استفاده می‌کند. یک همراه برای هر کودک رایگان است.</p>
+<div className="mt-5 flex flex-wrap justify-center gap-3">
+<Link className="rounded-2xl bg-[#d4533e] px-5 py-3 text-white" href="/play">رزرو ورود به خانه بازی</Link>
+<Link className="rounded-2xl bg-[#fff1e4] px-5 py-3 text-[#9a3412]" href="/profile">مشاهده پنل والدین</Link>
 </div>
 </section>
 
@@ -447,7 +419,7 @@ export default function HomePage() {
 <span className="material-symbols-outlined text-primary-container transition-transform duration-200">expand_more</span>
 </button>
 <div className="faq-content hidden px-5 pb-5 font-body-md text-body-md text-on-surface-variant">
-            از طریق تماس تلفنی یا پیام در واتساپ می‌توانید تاریخ مورد نظر و پکیج دلخواه خود را به سادگی رزرو کنید.
+            پکیج را از صفحه تولد انتخاب کنید تا همان موارد داخل کارت در صفحه رزرو جشن لحاظ شود. قیمت بعد از تکمیل اطلاعات نمایش داده می‌شود.
           </div>
 </div>
 <div className="bg-surface-white rounded-2xl ambient-shadow overflow-hidden">
@@ -474,7 +446,7 @@ export default function HomePage() {
 <span className="material-symbols-outlined text-primary-container transition-transform duration-200">expand_more</span>
 </button>
 <div className="faq-content hidden px-5 pb-5 font-body-md text-body-md text-on-surface-variant">
-            برای استفاده عادی از سالن بازی نیازی به رزرو نیست، اما برای برگزاری جشن تولد رزرو قبلی الزامی است.
+            برای ورود به خانه بازی یک رزرو کافی است و برای جشن تولد هم از صفحه رزرو جداگانه استفاده می‌شود.
           </div>
 </div>
 </div>
@@ -532,7 +504,8 @@ export default function HomePage() {
 <Link className="font-body-md text-body-md text-primary-container font-bold" href="/">صفحه اصلی</Link>
 <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary-container transition-colors duration-200" href="/services">خدمات و بازی‌ها</Link>
 <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary-container transition-colors duration-200" href="/birthday">پکیج‌های تولد</Link>
-<Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary-container transition-colors duration-200" href="/pricing">تعرفه‌ها</Link>
+<Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary-container transition-colors duration-200" href="/play">رزرو ورود</Link>
+<Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary-container transition-colors duration-200" href="/profile">پنل والدین</Link>
 <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary-container transition-colors duration-200" href="/gallery">گالری تصاویر</Link>
 <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary-container transition-colors duration-200" href="/contact">تماس با ما</Link>
 </div>

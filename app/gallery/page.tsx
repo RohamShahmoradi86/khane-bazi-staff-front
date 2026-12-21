@@ -5,64 +5,6 @@ export default function GalleryPage() {
   return (
     <div className="bg-warm-cream text-on-surface min-h-screen flex flex-col" dir="rtl">
 
-<header className="docked full-width top-0 sticky z-40 bg-surface-white dark:bg-inverse-surface shadow-sm dark:shadow-none">
-<div className="flex justify-between items-center w-full px-space-md md:px-space-xl max-w-7xl mx-auto h-16">
-<div className="flex items-center gap-space-sm">
-<button aria-label="منو" className="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-all duration-200" id="menu-open-btn" type="button">
-<span className="material-symbols-outlined">menu</span>
-</button>
-<span className="text-headline-sm font-headline-sm text-primary dark:text-inverse-primary tracking-tight font-extrabold">PlayCenter</span>
-</div>
-<a className="bg-primary-container text-on-primary-container font-label-lg text-label-lg px-space-md py-2 rounded-xl active:scale-95 transition-all duration-200 shadow-sm" href="#birthday-booking">
-        رزرو جشن تولد
-      </a>
-</div>
-</header>
-
-<div className="fixed inset-0 bg-on-surface/40 backdrop-blur-sm z-50 hidden transition-opacity duration-200" id="drawer-backdrop"></div>
-<aside className="fixed top-0 right-0 h-full w-72 bg-surface-white dark:bg-inverse-surface shadow-lg dark:shadow-none rounded-l-xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col p-space-lg gap-space-sm" id="nav-drawer">
-<div className="flex items-center justify-between pb-space-md mb-space-xs">
-<span className="text-headline-sm font-headline-sm text-primary dark:text-inverse-primary font-extrabold">PlayCenter</span>
-<button aria-label="بستن منو" className="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-200" id="menu-close-btn" type="button">
-<span className="material-symbols-outlined">close</span>
-</button>
-</div>
-<nav className="flex flex-col gap-space-xs overflow-y-auto">
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/">
-<span className="material-symbols-outlined">home</span>
-<span>صفحه اصلی</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/services">
-<span className="material-symbols-outlined">toys</span>
-<span>خدمات و امکانات</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/birthday">
-<span className="material-symbols-outlined">cake</span>
-<span>جشن تولد</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/pricing">
-<span className="material-symbols-outlined">payments</span>
-<span>تعرفه‌ها</span>
-</Link>
-<Link className="flex items-center gap-space-md bg-primary-fixed dark:bg-primary-container text-on-primary-fixed dark:text-on-primary-container rounded-xl px-space-md py-space-sm active:scale-95 transition-all duration-200 font-label-lg text-label-lg font-bold" href="/gallery">
-<span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>photo_library</span>
-<span>گالری تصاویر</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/about">
-<span className="material-symbols-outlined">info</span>
-<span>درباره ما</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/contact">
-<span className="material-symbols-outlined">call</span>
-<span>تماس با ما</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/faq">
-<span className="material-symbols-outlined">help</span>
-<span>سوالات متداول</span>
-</Link>
-</nav>
-</aside>
-
 <main className="flex-1 w-full max-w-[390px] md:max-w-5xl sm:max-w-2xl lg:max-w-5xl mx-auto px-space-md py-space-lg">
 
 <section className="mb-space-lg">

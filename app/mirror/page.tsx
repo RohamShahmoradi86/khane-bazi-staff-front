@@ -1,10 +1,8 @@
-import SiteMenu from "@/components/SiteMenu";
 import MagicMirror from "@/components/MagicMirror";
 
 export default function MirrorPage() {
   return (
     <div className="min-h-screen bg-[#fff6ec] text-[#1b2430]" dir="rtl">
-      <SiteMenu />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         <section className="grid gap-6 rounded-[2rem] bg-white p-6 md:grid-cols-2 md:p-8">
           <div>

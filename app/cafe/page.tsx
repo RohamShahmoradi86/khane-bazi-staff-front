@@ -1,10 +1,36 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import SiteMenu from "@/components/SiteMenu";
 import { getCafeMenu, CafeMenuItem } from "@/lib/api";
 
 const money = (value: number) => `${new Intl.NumberFormat("fa-IR").format(value)} تومان`;
+
+const cafePhotos: Record<string, string> = {
+  "DRK-001": "/cafe/water.jpg",
+  "DRK-002": "/cafe/juice.jpg",
+  "FD-001": "/cafe/sandwich.jpg",
+  "SNK-001": "/cafe/fries.jpg",
+  "DSR-001": "/cafe/cupcake.jpg",
+};
+
+const namePhotos: Record<string, string> = {
+  "آب معدنی": cafePhotos["DRK-001"],
+  "آبمیوه طبیعی": cafePhotos["DRK-002"],
+  "ساندویچ پنیر": cafePhotos["FD-001"],
+  "سیب‌زمینی سرخ‌کرده": cafePhotos["SNK-001"],
+  "کاپ‌کیک": cafePhotos["DSR-001"],
+};
+
+const categoryPhotos: Record<string, string> = {
+  "نوشیدنی": cafePhotos["DRK-002"],
+  "غذا": cafePhotos["FD-001"],
+  "میان‌وعده": cafePhotos["SNK-001"],
+  "دسر": cafePhotos["DSR-001"],
+};
+
+function cafePhoto(item: CafeMenuItem) {
+  return (item.sku && cafePhotos[item.sku]) || namePhotos[item.name] || categoryPhotos[item.category] || cafePhotos["DSR-001"];
+}
 
 export default function CafePage() {
   const [items, setItems] = useState<CafeMenuItem[]>([]);
@@ -21,7 +47,6 @@ export default function CafePage() {
 
   return (
     <div className="min-h-screen bg-[#fff6ec] text-[#1b2430]" dir="rtl">
-      <SiteMenu />
       <main className="mx-auto max-w-3xl px-4 py-8">
         <p className="text-label-sm font-label-sm text-[#0f6f62]">کافه والدین</p>
         <h1 className="mt-2 text-headline-lg font-headline-lg">منوی کافه، همان فهرست صندوق</h1>
@@ -34,7 +59,10 @@ export default function CafePage() {
               <ul className="mt-3 divide-y divide-[#f3e6d4]">
                 {rows.map((item) => (
                   <li className="flex items-center justify-between gap-3 py-3" key={item.id}>
-                    <span className="text-body-lg font-body-lg">{item.name}</span>
+                    <span className="flex items-center gap-3">
+                      <img alt={item.name} className="h-12 w-12 rounded-2xl object-cover" src={cafePhoto(item)} />
+                      <span className="text-body-lg font-body-lg">{item.name}</span>
+                    </span>
                     <b className="text-[#0f6f62]">{item.in_stock ? money(item.price) : "ناموجود"}</b>
                   </li>
                 ))}

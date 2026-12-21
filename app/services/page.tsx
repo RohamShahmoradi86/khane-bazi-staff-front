@@ -4,62 +4,6 @@ import LegacyInteractions from "@/components/LegacyInteractions";
 export default function ServicesPage() {
   return (
     <div className="bg-warm-cream text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed" dir="rtl">
-<header className="sticky top-0 z-40 w-full bg-surface-white dark:bg-inverse-surface shadow-sm dark:shadow-none">
-<div className="flex justify-between items-center w-full px-space-md md:px-space-xl max-w-7xl mx-auto h-16">
-<div className="flex items-center gap-space-sm">
-<button aria-label="منو" className="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary active:scale-95 transition-all duration-200" id="menu-open-btn" type="button">
-<span className="material-symbols-outlined" data-icon="menu">menu</span>
-</button>
-<Link className="text-headline-sm font-headline-sm text-primary dark:text-inverse-primary tracking-tight" href="/">PlayCenter</Link>
-</div>
-<a className="inline-flex items-center gap-1.5 bg-primary-container text-on-primary px-space-md py-2 rounded-xl font-label-lg text-label-lg shadow-sm hover:bg-primary active:scale-95 transition-all duration-200" href="#birthday-hall">
-<span>رزرو جشن تولد</span>
-</a>
-</div>
-</header>
-<div className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-xs hidden transition-opacity duration-300 opacity-0" id="drawer-backdrop"></div>
-<aside className="fixed top-0 right-0 z-50 h-full w-72 bg-surface-white dark:bg-inverse-surface shadow-lg dark:shadow-none rounded-l-xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col p-space-lg gap-space-sm" id="navigation-drawer">
-<div className="flex items-center justify-between pb-space-md">
-<span className="text-headline-sm font-headline-sm text-primary dark:text-inverse-primary">PlayCenter</span>
-<button aria-label="بستن منو" className="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-200" id="menu-close-btn" type="button">
-<span className="material-symbols-outlined">close</span>
-</button>
-</div>
-<nav className="flex flex-col gap-space-xs overflow-y-auto">
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/">
-<span className="material-symbols-outlined" data-icon="home">home</span>
-<span>صفحه اصلی</span>
-</Link>
-<Link className="flex items-center gap-space-md bg-primary-fixed dark:bg-primary-container text-on-primary-fixed dark:text-on-primary-container rounded-xl px-space-md py-space-sm font-label-lg text-label-lg active:scale-95 transition-all duration-200" href="/services">
-<span className="material-symbols-outlined" data-icon="toys" style={{fontVariationSettings: "'FILL' 1"}}>toys</span>
-<span>خدمات و امکانات</span>
-</Link>
-<a className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="#birthday-hall">
-<span className="material-symbols-outlined" data-icon="cake">cake</span>
-<span>جشن تولد</span>
-</a>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/pricing">
-<span className="material-symbols-outlined" data-icon="payments">payments</span>
-<span>تعرفه‌ها</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/gallery">
-<span className="material-symbols-outlined" data-icon="photo_library">photo_library</span>
-<span>گالری تصاویر</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/about">
-<span className="material-symbols-outlined" data-icon="info">info</span>
-<span>درباره ما</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/contact">
-<span className="material-symbols-outlined" data-icon="call">call</span>
-<span>تماس با ما</span>
-</Link>
-<Link className="flex items-center gap-space-md text-on-surface-variant dark:text-surface-variant px-space-md py-space-sm rounded-xl hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200 font-label-lg text-label-lg" href="/faq">
-<span className="material-symbols-outlined" data-icon="help">help</span>
-<span>سوالات متداول</span>
-</Link>
-</nav>
-</aside>
 <main className="max-w-md md:max-w-5xl mx-auto w-full">
 <section className="bg-warm-cream px-space-md pt-space-lg pb-space-md">
 <div className="inline-flex items-center gap-1.5 bg-fresh-mint/20 text-on-surface px-3 py-1 rounded-full font-label-sm text-label-sm mb-space-sm">
@@ -93,17 +37,14 @@ export default function ServicesPage() {
 <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-2">
             فضای بازی کودکان و استخر توپ
           </h2>
-<p className="font-body-md text-body-md text-on-surface-variant mb-space-md">
-            محیطی رنگارنگ با کف‌پوش‌های ضربه‌گیر، سرسره‌های ایمن و هزاران توپ استاندارد برای تقویت مهارت‌های حرکتی و حسی کودکان.
-          </p>
-<div className="flex items-start gap-2 bg-fresh-mint/15 p-3 rounded-xl mb-space-md">
-<span className="material-symbols-outlined text-fresh-mint text-xl shrink-0">health_and_safety</span>
-<span className="font-label-sm text-label-sm text-on-surface">
-              ضدعفونی کامل توپ‌ها و سطوح در پایان هر سانس با نظارت مداوم مربیان متخصص.
-            </span>
-</div>
+<ul className="mb-space-md space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>کف‌پوش ضربه‌گیر و سرسره ایمن</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>هزاران توپ استاندارد برای بازی حسی</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>ضدعفونی توپ‌ها و سطوح در پایان هر سانس</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>نظارت مداوم مربی در سالن</span></li>
+</ul>
 <Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="/play">
-<span>رزرو سانس بازی</span>
+<span>رزرو ورود به خانه بازی</span>
 <span className="material-symbols-outlined text-lg">arrow_back</span>
 </Link>
 </div>
@@ -121,17 +62,14 @@ export default function ServicesPage() {
 <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-2">
             ترامپولین و بازی‌های حرکتی
           </h2>
-<p className="font-body-md text-body-md text-on-surface-variant mb-space-md">
-            مجموعه‌ای هیجان‌انگیز از تشک‌های پرش استاندارد، دیوار صخره‌نوردی نرم و مسیرهای چابکی برای تخلیه انرژی مثبت کودکان.
-          </p>
-<div className="flex items-start gap-2 bg-sky-blue/15 p-3 rounded-xl mb-space-md">
-<span className="material-symbols-outlined text-primary text-xl shrink-0">shield</span>
-<span className="font-label-sm text-label-sm text-on-surface">
-              تورهای محافظ سرتاسری، استفاده الزامی از جوراب‌های ضدلغزش و حضور ناظر ایمنی.
-            </span>
-</div>
-<Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="/play?zone=move">
-<span>مشاهده سانس‌های حرکتی</span>
+<ul className="mb-space-md space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>تشک پرش استاندارد با دیواره محافظ</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>دیوار صخره‌نوردی نرم و مسیر چابکی</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>جوراب ضدلغزش برای همه کودکان</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>حضور ناظر ایمنی در بخش ترامپولین</span></li>
+</ul>
+<Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-container text-on-primary py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-200" href="/play">
+<span>رزرو ورود به خانه بازی</span>
 <span className="material-symbols-outlined text-lg">arrow_back</span>
 </Link>
 </div>
@@ -149,15 +87,12 @@ export default function ServicesPage() {
 <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-2">
             سالن اختصاصی جشن تولد
           </h2>
-<p className="font-body-md text-body-md text-on-surface-variant mb-space-md">
-            برگزاری جشن‌های به‌یادماندنی با تم‌های اختصاصی، عکاسی حرفه‌ای، پذیرایی کامل و دسترسی اختصاصی مهمانان به فضای بازی.
-          </p>
-<div className="flex items-start gap-2 bg-fresh-mint/15 p-3 rounded-xl mb-space-md">
-<span className="material-symbols-outlined text-fresh-mint text-xl shrink-0">celebration</span>
-<span className="font-label-sm text-label-sm text-on-surface">
-              حضور مجری و مربی اختصاصی برای سرگرمی کودکان و مدیریت کامل مراسم بدون دغدغه والدین.
-            </span>
-</div>
+<ul className="mb-space-md space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>انتخاب تم جشن هنگام رزرو</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>عکاسی، پذیرایی و دسترسی مهمان‌ها به سالن بازی</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>مجری و مربی اختصاصی برای سرگرمی کودکان</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>مدیریت مراسم بدون دغدغه والدین</span></li>
+</ul>
 <Link className="w-full inline-flex justify-center items-center gap-2 bg-secondary-container text-on-secondary-container py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-200" href="/birthday">
 <span>استعلام و رزرو جشن تولد</span>
 <span className="material-symbols-outlined text-lg">cake</span>
@@ -177,15 +112,12 @@ export default function ServicesPage() {
 <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-2">
             کافه والدین و پذیرایی
           </h2>
-<p className="font-body-md text-body-md text-on-surface-variant mb-space-md">
-            فضایی آرام با دید مستقیم به محوطه بازی، منوی متنوع نوشیدنی‌های گرم و سرد، میان‌وعده‌های سالم کودکان و اینترنت پرسرعت.
-          </p>
-<div className="flex items-start gap-2 bg-sky-blue/15 p-3 rounded-xl mb-space-md">
-<span className="material-symbols-outlined text-primary text-xl shrink-0">visibility</span>
-<span className="font-label-sm text-label-sm text-on-surface">
-              دید کامل به محوطه بازی از طریق دیوارهای شیشه‌ای عایق صدا و نمایشگرهای نظارتی.
-            </span>
-</div>
+<ul className="mb-space-md space-y-2 font-body-md text-body-md text-on-surface-variant">
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>دید مستقیم به محوطه بازی</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>نوشیدنی گرم و سرد و میان‌وعده سالم</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>دیوار شیشه‌ای و نمایشگر نظارتی</span></li>
+<li className="flex items-center gap-2"><span className="material-symbols-outlined text-fresh-mint text-[20px]">check_circle</span><span>اینترنت پرسرعت برای والدین</span></li>
+</ul>
 <Link className="w-full inline-flex justify-center items-center gap-2 bg-primary-fixed text-on-primary-fixed py-3 px-space-md rounded-2xl font-label-lg text-label-lg hover:bg-primary-fixed-dim active:scale-95 transition-all duration-200" href="/cafe">
 <span>مشاهده منوی کافه</span>
 <span className="material-symbols-outlined text-lg">local_cafe</span>
